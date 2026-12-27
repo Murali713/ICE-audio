@@ -25,7 +25,7 @@ import pandas as pd
 
 from baselines import awhr as zuo
 from baselines import estimators as est
-from baselines.matchers import match, reference_track
+from baselines.matchers import RULES, match, reference_track
 from implied_clock import Clip, ImpliedClock, Reference
 from implied_clock.signals import FB
 
@@ -38,13 +38,6 @@ W = None
 def base(m):
     """Method without its setting or form: 'LAD 2024 (filter 1600) | CC | 16' is 'LAD 2024'."""
     return m.split(" | ")[0].split(" (")[0]
-
-
-def is_new(m):
-    """Methods of estimators.py (everything but ours, AWHR, ANCC, RFA and DeepENF). ONLY_METHOD=name limits a rerun to one of them."""
-    if os.environ.get("ONLY_METHOD"):
-        return base(m) == os.environ["ONLY_METHOD"]
-    return base(m) in est.NEW + est.CLASSIC or m.startswith("Strengthened")
 
 
 class Work:
@@ -105,26 +98,24 @@ class Work:
         return [("true", day)] + [("wrong", d) for d in wrong] + [("rival", d) for d in rivals]
 
 
-def tracks(z, a800, sec, wanted=None, only=None):
+def tracks(z, a800, sec, wanted=None):
     """All comparison estimators: yields (name, window, track, confidence, valid)."""
     net = globals().get("NET")
     for w in WINDOWS:
         if w > sec * .6:
             continue
         need = None if wanted is None else {n for n, ww in wanted if ww == w}
-        if need is None and os.environ.get("ONLY_METHOD"):
-            need = {n for n in est.NAMES if base(n) == os.environ["ONLY_METHOD"]}
         if need is not None and not need:
             continue
         o = est.published(z, w, need and need | {'Single tone'})
         if need is None or any(n.startswith("Strengthened") for n in need):
             o.update(est.strengthened(z, w))
-        if w == 16 and only != 'new' and net is not None and (need is None or 'DeepENF 2025' in need):
+        if w == 16 and net is not None and (need is None or 'DeepENF 2025' in need):
             o['DeepENF 2025'] = (net(z[1]), o['Single tone'][1])
         for n, (f, c, *ok) in o.items():
             if need is None or n in need:
                 yield n, w, f, c, ok[0] if ok else None
-        if w < 32 and (only != 'new' or os.environ.get('ONLY_METHOD') == 'AWHR 2025') and (need is None or any(n.startswith(('AWHR', 'ANCC', 'RFA')) for n in need)):
+        if w < 32 and (need is None or any(n.startswith(('AWHR', 'ANCC', 'RFA')) for n in need)):
             f, ok, F, Q = zuo.awhr(a800, win=w)
             yield 'AWHR 2025', w, f, ok * 1., ok
             f, ok = zuo.ancc(F, Q)
@@ -144,7 +135,7 @@ def best(y, guard=20):
 
 def job(a):
     """One recording. mode 'tune': comparison methods, all settings, true day only. mode 'full': frozen settings, all periods;
-    mode 'time': frozen settings, true day only."""
+    mode 'time': frozen settings, true day only, our method with known recorder type."""
     work, which, i, mode, picks, ours, only = a
     global W
     if W is None or W.path != work:
@@ -171,18 +162,14 @@ def job(a):
                 rule.setdefault((n, int(w)), []).append(m)
         if only in ("ours", "unknown"):
             break
-        if only == "new" and rule is not None:
-            rule = {k: v for k, v in rule.items() if is_new(k[0])}
-        for n, w, f, c, ok in tracks(z, a8, sec, rule, only):
-            if only == "new" and not is_new(n):
-                continue
+        for n, w, f, c, ok in tracks(z, a8, sec, rule):
             if only == "control" and not n.startswith("Strengthened"):
                 continue
             if rule is not None and (n, w) not in rule:
                 continue
             for tag, d in P:
                 o = match(f, c, W.track(d, w), ok, clocks if n.startswith("Strengthened") else None, None if rule is None else rule[(n, w)], lambda v: W.track(d, v))
-                names = rule[(n, w)] if rule is not None else (['MSE', 'offset-free MSE', 'CC'] if o is None else list(o))
+                names = rule[(n, w)] if rule is not None else RULES if o is None else list(o)
                 for m in names:
                     if o is None:
                         add(f"{n} | {m} | {w}", tag, d, sec, q, k, -1e9, -1e30, -1e30)
@@ -191,6 +178,8 @@ def job(a):
                     add(f"{n} | {m} | {w}", tag, d, sec, q, k, *best(y))
     if ours:
         models = {"Ours": ImpliedClock(clocks=clocks), "Ours, unknown recorder": ImpliedClock()}
+        if mode == "time":
+            models.pop("Ours, unknown recorder")
         if only == "unknown":
             models.pop("Ours")
         for tag, d in P:
@@ -200,9 +189,9 @@ def job(a):
                     continue
                 for sec, q, k in cuts:
                     r = M.locate(Clip(Z[:, k: k + sec * FB]), R)
-                    more = dict(ppm=r["ppm"])
+                    more = dict(ppm=r["ppm"], probability=r["probability"], day_mean=r["day"])
                     if (name == "Ours" or only == "unknown") and mode == "full":
-                        more.update(M.free_clock(Clip(Z[:, k: k + sec * FB]), R, r["time"], r["ppm"]))
+                        more.update(M.day_evidence(Clip(Z[:, k: k + sec * FB]), R, r))
                     add(name, tag, d, sec, q, k, r["time"], r["evidence"], r["runner_up"], **more)
     return rows
 
@@ -225,6 +214,19 @@ def pick(D):
     return out
 
 
+def changed(path, picks, column="method"):
+    """Settings that the saved file does not hold yet."""
+    D = pd.read_csv(path, usecols=["seconds", column]).drop_duplicates()
+    have = set(zip(D.seconds.astype(str), D[column]))
+    return {s: [m for m in v if (s, m) not in have] for s, v in picks.items()}
+
+
+def replace(path, D, picks):
+    """Saved rows, with those of the methods in `picks` replaced by D."""
+    gone, old = {(s, base(m)) for s, v in picks.items() for m in v}, pd.read_csv(path)
+    return pd.concat([old[[(str(s), base(m)) not in gone for s, m in zip(old.seconds, old.method)]], D], ignore_index=True)
+
+
 def train_deepenf(work):
     from baselines.deepenf import train
     w, items = Work(work), []
@@ -241,8 +243,8 @@ def main():
     a.add_argument("--work", default="work")
     a.add_argument("--jobs", type=int, default=os.cpu_count())
     a.add_argument("--settings", help="settings.json from another dataset's development days (needed for ENF-NAH)")
-    a.add_argument("--only", choices=["all", "ours", "unknown", "published", "control", "new"], default="all",
-                   help="recompute one group and keep the other rows of the saved file")
+    a.add_argument("--only", choices=["all", "ours", "unknown", "published", "control", "changed"], default="all",
+                   help="recompute one group and keep the other rows of the saved file; changed: compared methods whose setting in settings.json is not in the file yet")
     a = a.parse_args()
     if a.step == "deepenf":
         return train_deepenf(a.work)
@@ -253,9 +255,8 @@ def main():
         if a.only == "unknown":                      # our method without known clocks, on all periods
             old = pd.read_csv(path)
             D = pd.concat([old[old.method != "Ours, unknown recorder"], D], ignore_index=True)
-        elif a.only == "new":
-            old = pd.read_csv(path)
-            D = pd.concat([old[~old.method.map(is_new) & ~old.method.str.startswith(("MUSIC", "Matrix pencil 2024"))], D], ignore_index=True)
+        elif a.only == "changed":
+            D = replace(path, D, picks)
         elif a.only != "all":
             D = D[group(D.method) == a.only]
             old = pd.read_csv(path)
@@ -268,7 +269,11 @@ def main():
         json.dump(pick(D), open(f"{a.work}/settings.json", "w"), indent=1)
         return print(open(f"{a.work}/settings.json").read())
     s = open(a.settings or f"{a.work}/settings.json").read()
-    save(run(a.work, a.step, "full", json.loads(s), a.only in ("all", "ours", "unknown"), a.jobs, a.only))
+    picks = json.loads(s)
+    if a.only == "changed":
+        picks = changed(path, picks)
+        print({k: v for k, v in picks.items() if v}, flush=True)
+    save(run(a.work, a.step, "full", picks, a.only in ("all", "ours", "unknown"), a.jobs, a.only))
     print(a.step, "done; settings", hashlib.sha256(s.encode()).hexdigest()[:12])
 
 

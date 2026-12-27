@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from results import COL, GREEN, METHODS as WUHAN, RED, plt, settings_table  # noqa: E402
 from homes_compare import DAYS, hour, nominal  # noqa: E402
-from homes_report import lead, read  # noqa: E402
+from homes_report import claims, lead, read  # noqa: E402
 
 METHODS = {**WUHAN, "Trace tracking 2021": ("Trace tracking", "Trace '21", "zhu2021", "classical")}
 COLOUR = {**COL, "Trace tracking 2021": "#0369A1"}
@@ -29,9 +29,10 @@ def shares(D):
     return D.pivot_table(index="base", columns="seconds", values="ok")
 
 
-def main_figure(homes, T1, T2, out):
-    fig, ax = plt.subplots(2, 2, figsize=(7.16, 7.0), layout="constrained")
-    a = ax[0, 0]
+def main_figure(homes, T, out):
+    fig = plt.figure(figsize=(7.16, 7.4), layout="constrained")
+    G = fig.add_gridspec(2, 6)
+    a = fig.add_subplot(G[0, :3])
     start, clear = json.load(open(f"{homes}/true_start.json")), {(o["recorder"], o["day"]): o["margin"] >= 8 for o in json.load(open(f"{homes}/offsets.json"))}
     cm = plt.get_cmap("viridis")
     ends = sorted((start[f"{r:02d}_{DAYS[-1]}"], r) for r in range(1, 15))
@@ -54,70 +55,41 @@ def main_figure(homes, T1, T2, out):
     a.set(xlabel="Day (November 2023)", ylabel="Start vs. file name (s)", xlim=(.1, 7.0))
     a.set_xticks(np.arange(7) + .5, [str(16 + i) for i in range(7)])
     a.set_title("(a) True start of 14 recorders")
-    for a, T, t in ((ax[0, 1], T1, "(b) First test"), (ax[1, 0], T2, "(c) Second test")):
-        P = shares(T)
-        for m in METHODS:
-            a.plot(range(4), P.loc[m, list(LENGTHS)], marker="o", ms=2.6, lw=.9, color=COLOUR[m], ls="--" if METHODS[m][3] == "classical" else "-", alpha=.8, label=METHODS[m][1])
-        own = "Ours" if "Ours (tones)" not in P.index else "Ours (tones)"
-        a.plot(range(4), P.loc[own, list(LENGTHS)], "o-", ms=5, lw=2.2, color=RED, label="Proposed", zorder=5)
-        a.set_xticks(range(4), LENGTHS)
-        a.set(xlabel="Clip length (s)", ylabel="Correct clips (%)", ylim=(-3, 105))
-        a.grid(axis="y", color="#E5E7EB", lw=.6)
-        a.set_title(t)
-    h, l = ax[0, 1].get_legend_handles_labels()
-    fig.legend([h[-1], *h[:-1]], [l[-1], *l[:-1]], ncol=5, fontsize=10.2, loc="outside upper center", handlelength=1.8, columnspacing=1.2)
-    a = ax[1, 1]
-    both = pd.concat([T1.assign(base=T1.base.replace("Ours", "Ours (tones)")), T2[T2.base != "Ours"]])
-    P = both[both.seconds == 60].pivot_table(index="recorder", columns="base", values="ok")
+    a = fig.add_subplot(G[0, 3:])
+    every = pd.concat(T.values())
+    P = every[every.seconds == 60].pivot_table(index="recorder", columns="base", values="ok")
     x = np.arange(len(P))
     for i, r in enumerate(P.index):
         v = P.loc[r, list(METHODS)].astype(float)
         a.plot([i, i], [v.min(), v.max()], color="#CBD5E1", lw=5, solid_capstyle="butt", zorder=1)
         a.plot([i] * len(v), v, "_", color="#64748B", ms=7, mew=.8, zorder=2)
-    a.plot(x, P["Ours (tones)"], "o", color=RED, ms=6, mec="k", mew=.5, zorder=4)
-    a.plot([], [], "o", color=RED, ms=6, mec="k", mew=.5, label="Proposed")
-    a.plot([], [], "_", color="#64748B", ms=7, mew=.8, label="Compared methods")
-    a.legend(loc="lower center", bbox_to_anchor=(.5, -.36), ncol=2, handletextpad=.2, columnspacing=1)
+    a.plot(x, P["Ours"], "o", color=RED, ms=6, mec="k", mew=.5, zorder=4)
     a.set_xticks(x, P.index)
     for q in (1.5, 3.5, 5.5):
         a.axvline(q, color="#E5E7EB", lw=.8)
     a.set(xlabel="Test recorder", ylabel="Correct clips (%)", ylim=(-3, 105))
-    a.set_title("(d) 60 s, both tests")
+    a.set_title("(b) All tests, 60 s")
+    for k, (t, D) in enumerate(T.items()):
+        a = fig.add_subplot(G[1, 2 * k: 2 * k + 2])
+        Q = shares(D)
+        for m in METHODS:
+            a.plot(range(4), Q.loc[m, list(LENGTHS)], marker="o", ms=2.6, lw=.9, color=COLOUR[m], ls="--" if METHODS[m][3] == "classical" else "-", alpha=.8, label=METHODS[m][1])
+        a.plot(range(4), Q.loc["Ours", list(LENGTHS)], "o-", ms=5, lw=2.2, color=RED, label="Proposed", zorder=5)
+        a.set_xticks(range(4), LENGTHS)
+        a.set(ylim=(-3, 105))
+        if k:
+            a.set_yticklabels([])
+        else:
+            a.set_ylabel("Correct clips (%)")
+            h, l = a.get_legend_handles_labels()
+        if k == 1:
+            a.set_xlabel("Clip length (s)")
+        a.grid(axis="y", color="#E5E7EB", lw=.6)
+        a.set_title(f"({'cde'[k]}) Test {t}")
+    fig.legend([h[-1], *h[:-1]], [l[-1], *l[:-1]], ncol=5, fontsize=10.2, loc="outside lower center", handlelength=1.8, columnspacing=1.2)
     fig.savefig(out)
     plt.close(fig)
     return P
-
-
-def beat_figure(homes, out):
-    """Loudness of 18-24 kHz around 100 Hz in two homes, and what hearing it changes on the development recordings."""
-    q = np.load(f"{homes}/beat_example.npz")
-    fig, ax = plt.subplots(1, 3, figsize=(7.16, 3.0), layout="constrained", width_ratios=[1, 1, 1.05])
-    win = 160                                                          # 40 s at 4 Hz
-    for a, k, t in ((ax[0], "mains", "(a) Mains, recorder 2"), (ax[1], "own", "(b) Own, recorder 6")):
-        z, f = q[k], q[k + "_grid"]
-        n = 1 + (len(z) - win) // 20
-        S = np.stack([np.abs(np.fft.fftshift(np.fft.fft(z[i * 20:i * 20 + win] * np.hanning(win), 1600))) for i in range(n)])
-        fr = np.fft.fftshift(np.fft.fftfreq(1600, .25)) * 1e3
-        s = np.abs(fr) <= 200
-        S = S[:, s] / S[:, s].max(1, keepdims=True)
-        t0 = (np.arange(n) * 20 + win / 2) / 240
-        a.pcolormesh(t0, fr[s], S.T, cmap="Greys", shading="nearest", rasterized=True)
-        a.plot(np.arange(len(f)) / 60, 1e3 * f, color=RED, lw=1.1)
-        a.set(ylim=(-200, 200), xlim=(t0[0], 30), xlabel="Time (min)")
-        a.set_title(t)
-    ax[0].set_ylabel("Beat $-$ 100 Hz (mHz)")
-    v = pd.read_csv(f"{homes}/beats_dev.csv")
-    P = v[v.seconds == 60].pivot_table(index="recorder", columns="method", values="ok")
-    a, x = ax[2], np.arange(len(P))
-    a.bar(x - .19, P["tones"], .36, color="#94A3B8", ec="k", lw=.5, label="Tones")
-    a.bar(x + .19, P["tones and beats"], .36, color=RED, ec="k", lw=.5, label="Tones and beats")
-    a.set_xticks(x, P.index)
-    a.set(ylim=(0, 158), yticks=[0, 25, 50, 75, 100], xlabel="Recorder", ylabel="Correct clips (%)")
-    a.legend(loc="upper center", frameon=False, handlelength=1.2)
-    a.set_title("(c) Effect, 60 s clips")
-    fig.savefig(out)
-    plt.close(fig)
-    return v.pivot_table(index="method", columns="seconds", values="ok")
 
 
 def raw_figure(work, homes, out, codec_wav=None):
@@ -187,50 +159,51 @@ def raw_figure(work, homes, out, codec_wav=None):
     plt.close(fig)
 
 
-def gain_figure(test, T1, T2, out, sec=60):
+def gain_figure(test, T, out, sec=60):
     """Gain of the proposed method over every compared one on real recordings, clips of 60 s, 95% bootstrap intervals."""
     from compare import base
     W = pd.read_csv(test)
     W = W[(W.seconds == sec) & (W.period == "true")]
-    W = W.assign(ok=100.0 * (W.error.abs() <= 3), base=np.where(W.method == "Ours", "Ours (tones)", W.method.map(base)))
+    W = W.assign(ok=100.0 * (W.error.abs() <= 3), base=W.method.map(base))
     G = W.pivot_table(index=["day", "recording", "clip"], columns="base", values="ok")
     rng = np.random.default_rng(0)
     res = {}
     for m in METHODS:
-        q = (G["Ours (tones)"] - G[m]).groupby("day").agg(["sum", "size"]).values
-        s = q[rng.integers(0, len(q), (5000, len(q)))].sum(1)
-        res[m] = [(q[:, 0].sum() / q[:, 1].sum(), *np.percentile(s[:, 0] / s[:, 1], [2.5, 97.5])),
-                  lead(T1.assign(base=T1.base.replace("Ours", "Ours (tones)")), sec, "Ours (tones)", m), lead(T2, sec, "Ours (tones)", m)]
-    order = sorted(res, key=lambda m: np.mean([v[0] for v in res[m]]))
-    fig, a = plt.subplots(figsize=(7.16, 3.7), layout="constrained")
-    for j, (l, c) in enumerate((("China", "#4472C4"), ("Belgian homes, first test", "#E15759"), ("Belgian homes, second test", "#59A14F"))):
+        q = (G["Ours"] - G[m]).groupby("day").agg(["sum", "size"]).values if m in G else None
+        s = q[rng.integers(0, len(q), (5000, len(q)))].sum(1) if m in G else None
+        own = (np.nan,) * 3 if q is None else (q[:, 0].sum() / q[:, 1].sum(), *np.percentile(s[:, 0] / s[:, 1], [2.5, 97.5]))
+        res[m] = [own, *(lead(D, sec, "Ours", m) for D in T.values())]
+    order = sorted(res, key=lambda m: np.nanmean([v[0] for v in res[m]]))
+    fig, a = plt.subplots(figsize=(7.16, 3.8), layout="constrained")
+    for j, (l, c) in enumerate((("China", "#4472C4"), ("Homes, test A", "#E15759"), ("Homes, test B", "#59A14F"), ("Homes, test C", "#EDC948"))):
         v = np.array([res[m][j] for m in order])
-        a.bar(np.arange(len(order)) + (j - 1) * .27, v[:, 0], .27, color=c, ec="k", lw=.5, label=l, yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], error_kw=dict(lw=.8, capsize=1.6))
+        a.bar(np.arange(len(order)) + (j - 1.5) * .21, v[:, 0], .21, color=c, ec="k", lw=1.1, label=l, yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], error_kw=dict(lw=.9, capsize=1.5))
     a.set_xticks(range(len(order)), [METHODS[m][1] for m in order], rotation=35, ha="right", rotation_mode="anchor")
     a.grid(axis="y", color="#E5E7EB", lw=.6)
     a.set_axisbelow(True)
     a.set(ylabel="Gain of proposed (points)", xlim=(-.6, len(order) - .4), ylim=(0, None))
-    fig.legend(ncol=3, loc="outside upper center")
+    fig.legend(ncol=4, loc="outside upper center")
     fig.savefig(out)
     plt.close(fig)
-    print("smallest lower limit of a gain at 60 s:", {l: round(min(res[m][j][1] for m in res), 1) for j, l in enumerate(("China", "first", "second"))})
+    low = {l: round(np.nanmin([res[m][j][1] for m in res]), 1) for j, l in enumerate(("China", "A", "B", "C"))}
+    print("smallest lower limit of a gain at 60 s:", low)
+    return low
 
 
-def table(P1, P2, path):
-    pub = [m for m in METHODS]
-    P = pd.concat([P1[list(LENGTHS)], P2[list(LENGTHS)]], axis=1, keys=(1, 2))
-    order = {c: sorted(P.loc[["Ours (tones)", *pub], c].dropna().round(1).unique())[::-1] for c in P.columns}
+def table(P, path):
+    """Twelve columns: 30, 60, 120 and 300 s in the tests A, B and C."""
+    P = pd.concat({t: p[list(LENGTHS)] for t, p in P.items()}, axis=1)
+    pool = ["Ours", *METHODS]
+    order = {c: sorted(P.loc[pool, c].dropna().round(1).unique())[::-1] for c in P.columns}
 
     def cell(m, c):
         if m not in P.index or not np.isfinite(P.loc[m, c]):
             return "--"
         v = round(P.loc[m, c], 1)
-        extra = m.startswith("Ours") and m != "Ours (tones)"
-        return f"{v:.1f}" if extra else f"\\textbf{{{v:.1f}}}" if v == order[c][0] else f"\\underline{{{v:.1f}}}" if v == order[c][1] else f"{v:.1f}"
+        return f"{v:.1f}" if m not in pool else f"\\textbf{{{v:.1f}}}" if v == order[c][0] else f"\\underline{{{v:.1f}}}" if v == order[c][1] else f"{v:.1f}"
     row = lambda name, m: f"{name} & " + " & ".join(cell(m, c) for c in P.columns) + r" \\"
-    w = [row(r"\textbf{ICE (proposed)}", "Ours (tones)"), row(r"\quad unknown recorder", "Ours, unknown recorder"),
-         row(r"\quad with loudness beats", "Ours"), r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Methods of 2022--2026}} \\"]
-    for g, t in (("recent", None), ("classical", r"\multicolumn{9}{@{}l}{\textit{Classical reference}} \\")):
+    w = [row(r"\textbf{ICE (proposed)}", "Ours"), row(r"\quad unknown recorder", "Ours, unknown recorder"), r"\midrule", r"\multicolumn{13}{@{}l}{\textit{Methods of 2022--2026}} \\"]
+    for g, t in (("recent", None), ("classical", r"\multicolumn{13}{@{}l}{\textit{Classical reference}} \\")):
         if t:
             w.append(t)
         w += [row(f"{v[0]}~\\cite{{{v[2]}}}", m) for m, v in METHODS.items() if v[3] == g]
@@ -246,47 +219,70 @@ def main():
     p.add_argument("--gsm", help="recording 57 of the first dataset after the GSM channel (wav, 8 kHz)")
     a = p.parse_args()
     os.makedirs(f"{a.out}/figures", exist_ok=True)
-    T1, T2 = read(a.homes, "test"), read(a.homes, "test2")
-    each = main_figure(a.homes, T1, T2, f"{a.out}/figures/homes.png")
-    gain_figure(a.test, T1, T2, f"{a.out}/figures/gain.png")
+    T = {"A": read(a.homes, "test"), "B": read(a.homes, "test2"), "C": read(a.homes, "test3")}
+    each = main_figure(a.homes, T, f"{a.out}/figures/homes.png")
+    low = gain_figure(a.test, T, f"{a.out}/figures/gain.png")
     if a.raw:
         raw_figure(*a.raw, f"{a.out}/figures/data.png", a.gsm)
-    dev = beat_figure(a.homes, f"{a.out}/figures/beat.png")
-    P1, P2 = shares(T1).rename(index={"Ours": "Ours (tones)"}), shares(T2)
-    table(P1, P2, f"{a.out}/tab_homes.tex")
+    P = {t: shares(D) for t, D in T.items()}
+    table(P, f"{a.out}/tab_homes.tex")
     settings_table(f"{a.homes}/settings.json", f"{a.out}/tab_settings_homes.tex", [str(s) for s in LENGTHS], METHODS)
-    N = {}
-    for tag, T, P in (("ha", T1.assign(base=T1.base.replace("Ours", "Ours (tones)")), P1), ("hb", T2, P2)):
+    N = {"gainLow": min(low.values())}
+    for t, D in T.items():
+        tag, Q = f"h{t.lower()}", P[t]
         for s in LENGTHS:
             k = L[s]
-            N[f"{tag}Ours{k}"], N[f"{tag}N{k}"] = P.loc["Ours (tones)", s], int(T[(T.seconds == s) & (T.base == "Ours (tones)")].shape[0])
-            for g, group in (("Best", list(METHODS)), ("Rec", RECENT), ("Ctl", [m for m in P.index if m.startswith("Strengthened")])):
-                b = P.loc[group, s].idxmax()
-                N[f"{tag}{g}{k}"] = P.loc[b, s]
+            N[f"{tag}Ours{k}"], N[f"{tag}N{k}"] = Q.loc["Ours", s], int(D[(D.seconds == s) & (D.base == "Ours")].shape[0])
+            for g, group in (("Best", list(METHODS)), ("Rec", RECENT), ("Ctl", [m for m in Q.index if m.startswith("Strengthened")])):
+                b = Q.loc[group, s].idxmax()
+                N[f"{tag}{g}{k}"] = Q.loc[b, s]
                 if g == "Best":
                     N[f"{tag}Name{k}"] = METHODS[b][0]
                 if g != "Rec":
-                    N[f"{tag}{'Gain' if g == 'Best' else 'CtlGain'}{k}"], N[f"{tag}{'Low' if g == 'Best' else 'CtlLow'}{k}"], N[f"{tag}{'High' if g == 'Best' else 'CtlHigh'}{k}"] = lead(T, s, "Ours (tones)", b)
-            if np.isfinite(P.loc["Ours, unknown recorder"].get(s, np.nan)):
-                b = P.loc[list(METHODS), s].idxmax()
-                N[f"{tag}Unk{k}"] = P.loc["Ours, unknown recorder", s]
-                N[f"{tag}UnkGain{k}"], N[f"{tag}UnkLow{k}"], N[f"{tag}UnkHigh{k}"] = lead(T, s, "Ours, unknown recorder", b)
+                    n = "" if g == "Best" else "Ctl"
+                    N[f"{tag}{n}Gain{k}"], N[f"{tag}{n}Low{k}"], N[f"{tag}{n}High{k}"] = lead(D, s, "Ours", b)
+            if np.isfinite(Q.loc["Ours, unknown recorder"].get(s, np.nan)):
+                b = Q.loc[list(METHODS), s].idxmax()
+                N[f"{tag}Unk{k}"] = Q.loc["Ours, unknown recorder", s]
+                N[f"{tag}UnkGain{k}"], N[f"{tag}UnkLow{k}"], N[f"{tag}UnkHigh{k}"] = lead(D, s, "Ours, unknown recorder", b)
         # is the lead over every single method secure?
-        low = {(m, s): lead(T, s, "Ours (tones)", m)[1] for m in METHODS for s in LENGTHS}
-        N[f"{tag}Secure"], N[f"{tag}Pairs"] = int(sum(v > 0 for v in low.values())), len(low)
-    for s in LENGTHS:
-        N[f"beatGain{L[s]}"], N[f"beatLow{L[s]}"], N[f"beatHigh{L[s]}"] = lead(T2, s, "Ours", "Ours (tones)")
-    v = pd.read_csv(f"{a.homes}/beats_dev.csv")
-    v = v[(v.seconds == 60) & (v.recorder == 1)].groupby("method").ok.mean()
-    N["beatDevTones"], N["beatDevBeats"] = f"{v['tones']:.0f}", f"{v['tones and beats']:.0f}"
-    N["haN"], N["hbN"] = int((T1.base == "Ours").sum()), int((T2.base == "Ours").sum())
+        sure = {(m, s): lead(D, s, "Ours", m)[1] for m in METHODS for s in LENGTHS}
+        N[f"{tag}Secure"], N[f"{tag}Pairs"], N[f"{tag}N"] = int(sum(v > 0 for v in sure.values())), len(sure), int((D.base == "Ours").sum())
+        print("test", t, "gain not secure:", [k for k, v in sure.items() if v <= 0])
     o = pd.DataFrame(json.load(open(f"{a.homes}/offsets.json")))
     N["hClearAll"], N["hClearTest"], N["hClearTotal"] = int((o.margin >= 8).sum()), int(((o.margin >= 8) & (o.recorder >= 7)).sum()), len(o)
     f = lambda v: v if isinstance(v, (str, int)) else (f"{v:.1f}" if v >= 0 else f"$-${-v:.1f}")
     open(f"{a.out}/numbers_homes.tex", "w").write("".join(f"\\newcommand{{\\{k}}}{{{f(v)}}}\n" for k, v in N.items()))
+    decision_table(claims(a.homes), f"{a.out}/match_china.csv", f"{a.out}/tab_match.tex", f"{a.out}/numbers_match.tex")
     print(open(f"{a.out}/numbers_homes.tex").read())
-    print(each[["Ours (tones)"]].round(1).T.to_string(), each[list(METHODS)].max(axis=1).round(1).to_dict())
-    print(dev.round(1).to_string())
+    print(each[["Ours"]].round(1).T.to_string(), each[list(METHODS)].max(axis=1).round(1).to_dict())
+
+
+def decision_table(c, china, path, numbers):
+    """China and test C: accepted true matches at 1% and 5% false matches and the log-likelihood-ratio cost, 60 and 120 s."""
+    H = c.pivot(index="method", columns="seconds")
+    H.columns = [f"{k}_{s}" for k, s in H.columns]
+    P = pd.concat({"China": pd.read_csv(china, index_col="method"), "Homes": H}, axis=1).reindex(["Ours", *METHODS])
+    cols, f = [(g, f"{k}_{s}") for g in ("China", "Homes") for s in (60, 120) for k in ("accept_1pct", "accept_5pct", "cllr")], {}
+    digits = lambda q: 2 if q[1].startswith("cllr") else 1
+    rank = {q: (lambda v: v[:2] if digits(q) == 2 else v[::-1][:2])(np.unique(P[q].dropna().astype(float).round(digits(q)))) for q in cols}
+
+    def cell(m, q):
+        if not np.isfinite(P.loc[m, q]):
+            return "--"
+        t = f"{P.loc[m, q]:.{digits(q)}f}"
+        return rf"\textbf{{{t}}}" if float(t) == rank[q][0] else rf"\underline{{{t}}}" if float(t) == rank[q][1] else t
+    row = lambda name, m: f"{name} & " + " & ".join(cell(m, q) for q in cols) + r" \\"
+    w = [row(r"\textbf{ICE (proposed)}", "Ours"), r"\midrule"] + [row(f"{v[0]}~\\cite{{{v[2]}}}", m) for m, v in METHODS.items()]
+    open(path, "w").write("\n".join(w) + "\n")
+    with open(numbers, "w") as f:
+        for s, l in ((60, "B"), (120, "C")):
+            for k, n in (("accept_1pct", "One"), ("accept_5pct", "Five"), ("cllr", "Cllr")):
+                q = ("Homes", f"{k}_{s}")
+                o = P[q].drop("Ours").dropna()
+                b = o.idxmin() if k == "cllr" else o.idxmax()
+                for x, v in (("Mat", f"{P.loc['Ours', q]:.{digits(q)}f}"), ("Oth", f"{o[b]:.{digits(q)}f}"), ("OthName", METHODS[b][0])):
+                    f.write(f"\\newcommand{{\\hc{x}{n}{l}}}{{{v}}}\n")
 
 
 if __name__ == "__main__":

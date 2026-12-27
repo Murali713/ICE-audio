@@ -35,8 +35,8 @@ def trial(a):
             C.NET = DeepENF(f"{work}/deepenf.pt")
     W, r = C.W, np.random.default_rng([rep, sec, level + 100])
     picks = json.load(open(f"{work}/settings.json"))[str(sec)]
-    if only == "new":
-        picks = [x for x in picks if C.is_new(x)]
+    if isinstance(only, dict):                                           # methods with a new setting
+        picks = only[str(sec)]
     days = [d for d in W.split["dev"] if not W.split["repeated_minutes"][d]]
     day, m = days[r.integers(len(days))], sec * FB
     p = W.phase(day)
@@ -64,21 +64,17 @@ def trial(a):
     for x in picks:
         n, mm, w = x.split(" | ")
         want.setdefault((n, int(w)), []).append(mm)
-    add = lambda n, j: out.append(dict(trial=rep, seconds=sec, level_db=level, method=C_base(n), error=j - s / FB))
+    add = lambda n, j, x="": out.append(dict(trial=rep, seconds=sec, level_db=level, method=C.base(n), setting=x, error=j - s / FB))
     clocks = T.clock_ppm.values
-    for n, w, fr, conf, ok in C.tracks(z, a8, sec, want, only) if only != "ours" else ():
+    for n, w, fr, conf, ok in C.tracks(z, a8, sec, want) if only != "ours" else ():
         if (n, w) in want:
             o = C.match(fr, conf, W.track(day, w), ok, clocks if n.startswith("Strengthened") else None, want[(n, w)], lambda v: W.track(day, v))
             for mm in want[(n, w)]:
-                add(n, 1e9 if o is None else int(o[mm].argmax()))
+                add(n, 1e9 if o is None else int(o[mm].argmax()), f"{n} | {mm} | {w}")
     R = W.reference(day)
-    for n, M in (("Ours", ImpliedClock(clocks=clocks)), ("Ours, unknown recorder", ImpliedClock())) if only != "new" else ():
-        add(n, M.locate(Clip(z), R)["time"])
+    if only in ("all", "ours"):
+        add("Ours", ImpliedClock(clocks=clocks).locate(Clip(z), R)["time"])
     return out
-
-
-def C_base(n):
-    return n.split(" (")[0]
 
 
 def main():
@@ -86,15 +82,20 @@ def main():
     a.add_argument("--work", default="work")
     a.add_argument("--trials", type=int, default=60)
     a.add_argument("--jobs", type=int, default=os.cpu_count())
-    a.add_argument("--only", choices=["all", "new", "ours"], default="all")
+    a.add_argument("--only", choices=["all", "ours", "changed"], default="all", help="recompute one group (changed: methods with a new setting) and keep the other rows of the saved file")
     a = a.parse_args()
+    path, only = f"{a.work}/simulation.csv.gz", a.only
+    if only == "changed":
+        only = C.changed(path, json.load(open(f"{a.work}/settings.json")), "setting")
     with Pool(a.jobs) as p:
-        D = pd.DataFrame(itertools.chain.from_iterable(p.imap(trial, [(a.work, q, s, l, a.only) for s, l in CELLS for q in range(a.trials)], chunksize=5)))
-    if a.only != "all":
-        old = pd.read_csv(f"{a.work}/simulation.csv.gz")
-        D = pd.concat([old[~(old.method.str.startswith("Ours") if a.only == "ours" else (old.method.map(C.is_new) | old.method.isin(['MUSIC 2024', 'Matrix pencil 2024'])))], D], ignore_index=True)
+        D = pd.DataFrame(itertools.chain.from_iterable(p.imap(trial, [(a.work, q, s, l, only) for s, l in CELLS for q in range(a.trials)], chunksize=5)))
+    if a.only == "changed":
+        D = C.replace(path, D, only)
+    elif a.only != "all":
+        old = pd.read_csv(path)
+        D = pd.concat([old[~old.method.str.startswith("Ours")], D], ignore_index=True)
     D["ok"] = 100. * (D.error.abs() <= C.TOL)
-    D.to_csv(f"{a.work}/simulation.csv.gz", index=False)
+    D.to_csv(path, index=False)
     print(D.pivot_table(index="method", columns=["seconds", "level_db"], values="ok").round(0).to_string())
 
 

@@ -24,13 +24,13 @@ def main():
     s = r["time"]
     print(f"best start time   {s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d} after the reference starts")
     print(f"implied clock     {r['ppm']:+.1f} ppm")
-    print(f"evidence          {r['evidence']:.1f} nats; {r['evidence'] - r['runner_up']:.1f} above the next best time")
+    print(f"probability       {100 * r['probability']:.1f}% that this start is correct within 3 s, given that the clip was made in this period")
     if a.rivals:
-        print(f"against rivals    {r['lead']:+.1f} nats over the best of {len(a.rivals)} other periods (rank p = {r['p']:.3f})")
-        print(f"clock check       {r['wander']:.1f} ppm of clock variation would fit better by {max(r['free'] - r['steady'], 0):.1f} nats")
-        print(f"match score       {r['match']:.2f} (higher is better; thresholds for 30, 60 and 120 s are in the results tables)")
+        lr = r["lr"] if r["lr"] >= 1 else 1 / r["lr"]
+        print(f"likelihood ratio  {lr:.1f} in favour of {'this period' if r['lr'] >= 1 else 'another time'} ({len(a.rivals)} rival periods)")
+        print(f"clock             a varying clock fits better by {r['gain']:.1f} nats and would vary by {r['wobble']:.1f} ppm")
     else:
-        print("no rival periods given, so this says which time fits best, not that the recording was made in this period")
+        print("No rival periods were given: the result says which time fits best, not that the clip was made in this period.")
 
 
 if __name__ == "__main__":

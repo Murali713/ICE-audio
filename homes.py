@@ -4,6 +4,7 @@ The archive is 211 GB, so single recordings are read from it with HTTP range req
 
     python homes.py --out work_homes --recorders 1-14 --hours 063000,070000      # first recording of each day
     python homes.py --out work_homes --second                                    # second test: second and last of each day, recorders 7-14
+    python homes.py --out work_homes --third                                     # third test: two random daytime recordings of each day, recorders 7-14
 """
 import argparse
 import json
@@ -16,7 +17,7 @@ from multiprocessing import Pool
 import numpy as np
 import scipy.signal as ss
 
-from implied_clock.signals import BEATS, HARMONICS, baseband, beats
+from implied_clock.signals import HARMONICS, baseband
 
 URL = "https://www.cvssp.org/data/ai4s/sounds_of_home/VITALISE_data_light.zip"
 SIZE = 211088949047
@@ -76,10 +77,20 @@ def job(a):
         y = y[: len(y) // RATE * RATE]
         kept = y.reshape(-1, RATE // 4).std(1) >= 1.0                      # removed speech was replaced by near silence
         z = np.concatenate([baseband(y, RATE, 50.0 * HARMONICS[i:i + 10]) for i in (0, 10, 20)])
-        more = dict(b=beats(y, RATE)[0].reshape(-1, len(BEATS), z.shape[1])) if folder == "t2" else {}
-        np.savez(path + ".tmp.npz", z=z, ok=kept, a800=ss.resample_poly(y, 1, 60).astype(np.float32), **more)
+        np.savez(path + ".tmp.npz", z=z, ok=kept, a800=ss.resample_poly(y, 1, 60).astype(np.float32))
         os.replace(path + ".tmp.npz", path)
     return k
+
+
+def daytime(L, used):
+    """Two random recordings per test recorder and day that start between 9:00 and 21:00, were not used before and hold sound for
+    most of the hour (at least 100 MB in the archive; long sections of removed speech compress to almost nothing)."""
+    g, keys = np.random.default_rng(2023), []
+    for r in range(7, 15):
+        for d in range(16, 23):
+            k = [k for k in sorted(L) if k.startswith(f"{r:02d}/202311{d}") and 90000 <= int(k[12:18]) <= 210000 and k not in used and L[k]["csize"] >= 100e6]
+            keys += sorted(g.choice(k, min(2, len(k)), replace=False).tolist()) if k else []
+    return keys
 
 
 def main():
@@ -88,9 +99,10 @@ def main():
     p.add_argument("--recorders", default="1-6")
     p.add_argument("--hours", default="063000,070000")
     p.add_argument("--second", action="store_true")
+    p.add_argument("--third", action="store_true")
     p.add_argument("--jobs", type=int, default=2)
     a = p.parse_args()
-    folder = "t2" if a.second else "bb"
+    folder = "t2" if a.second or a.third else "bb"
     os.makedirs(f"{a.out}/{folder}", exist_ok=True)
     lo, hi = map(int, a.recorders.split("-"))
     L = listing(a.out)
@@ -100,6 +112,9 @@ def main():
             days.setdefault(k[:11], []).append(k)
         keys = [k for q, v in sorted(days.items()) if 7 <= int(q[:2]) <= 14 for k in (v[1], v[-1])]
         json.dump(keys, open(f"{a.out}/test2.json", "w"))
+    elif a.third:
+        keys = daytime(L, json.load(open(f"{a.out}/test2.json")))
+        json.dump(keys, open(f"{a.out}/test3.json", "w"))
     else:
         keys = [k for k in sorted(L) if lo <= int(k[:2]) <= hi and k[12:18] in a.hours.split(",")]
     todo = [(a.out, k, L[k], folder) for k in keys]

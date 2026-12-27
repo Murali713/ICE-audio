@@ -8,6 +8,8 @@ import os
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
+from scipy.special import expit
 from scipy.stats import binomtest
 from sklearn.metrics import roc_auc_score
 
@@ -53,7 +55,7 @@ def paired(d, a, b, seed=0, reps=4000):
 
 def decisions(D):
     """Statistics for saying yes or no. Any method may use the first four; `lead` and `ratio` compare the claimed day with
-    eight rival days. `clock` is ours: the lead, divided by how much a clock free to speed up and slow down would still gain."""
+    eight rival days. `clock` is ours: the log-likelihood ratio of the claimed day against another time."""
     k = ["name", "seconds", "recording", "clip"]
     R = D[D.period == "rival"]
     q = D[D.period != "rival"].merge(R.groupby(k).score.max().rename("rival"), on=k, how="inner")
@@ -66,9 +68,15 @@ def decisions(D):
     q["margin"] = q.score - q.runner_up
     q["lead"] = q.score - q.rival
     q["ratio"] = np.where(q.rival < 0, 1 - q.score / q.rival, (q.score - q.rival) / q.rival.abs().clip(lower=1e-12))
-    if "free" in q:
-        # a missing free-clock gain counts as zero, which can only raise the score of that claim (none is missing in saved_run/)
-        q["clock"] = ImpliedClock.plausibility(q.lead, (q.free - q.steady).fillna(0))
+    if "same" in q:
+        ours = q.same.notna()
+        days = {key: (g.against.astype(str).values, g.same.values) for key, g in R[R.same.notna()].groupby(k)}
+        q["clock"] = np.nan
+        for i, key, d in zip(q.index[ours], q.loc[ours, k].itertuples(index=False, name=None), q.against[ours]):
+            other = days[key][1][days[key][0] != str(d)]
+            q.loc[i, "clock"] = ImpliedClock.log_ratio(q.same[i], q.else_[i], other)[0]
+            q.loc[i, "rivals"] = ImpliedClock.log_ratio(q.same[i], -1e30, other)[0]
+        q["implied"] = q.same - q.else_
     q["y"] = (q.period == "true").astype(int)
     q["right"] = (q.period == "wrong") | (q.error.abs() <= TOL)
     return q
@@ -80,6 +88,38 @@ def rates(g, s, threshold=None, far=.05):
     neg = v[g.y == 0]
     t = np.quantile(neg, 1 - far, method="higher") if threshold is None else threshold
     return dict(auc=roc_auc_score(g.y, v), accept=100 * float(((v > t) & (g.y == 1) & g.right).sum() / (g.y == 1).sum()), false=100 * float((neg > t).mean()), threshold=float(t))
+
+
+def cllr(l, y):
+    """Log-likelihood-ratio cost: 0 for a perfect statement, 1 for one that says nothing. l: natural log of the likelihood ratio."""
+    l, y = np.asarray(l, float), np.asarray(y)
+    return .5 * (np.logaddexp(0, -l[y == 1]).mean() + np.logaddexp(0, l[y == 0]).mean()) / np.log(2)
+
+
+def fit_calibration(q):
+    """Slope, offset and doubt of our calibration: lowest cost on development claims of all lengths together."""
+    f = lambda p: cllr(ImpliedClock.calibrate(q["clock"].values, (np.exp(p[0]), p[1], .5 * expit(p[2]))), q.y)
+    p = min((minimize(f, (np.log(a), 0, c), method="Nelder-Mead", options=dict(maxiter=4000, xatol=1e-6, fatol=1e-10)) for a in (.2, .5, 1) for c in (-6, -4)), key=lambda r: r.fun).x
+    return float(np.exp(p[0])), float(p[1]), float(.5 * expit(p[2]))
+
+
+def logistic(v, y):
+    """Calibration of a compared method: logistic regression of its statistic with equal weight of true and wrong claims. Returns a function."""
+    v = np.nan_to_num(np.asarray(v, float), nan=-1e30, posinf=1e30, neginf=-1e30)
+    lo, hi = np.quantile(v[v > -1e29], [.005, .995])
+    m, s = v[v > -1e29].mean(), v[v > -1e29].std() + 1e-12
+    x = lambda u: (np.clip(np.nan_to_num(np.asarray(u, float), nan=-1e30, posinf=1e30, neginf=-1e30), lo, hi) - m) / s
+    y = np.asarray(y)
+    p = minimize(lambda p: cllr(p[0] * x(v) + p[1], y) + 1e-6 * p[0] ** 2, (1., 0.), method="BFGS").x
+    return lambda u: p[0] * x(u) + p[1]
+
+
+STATISTICS = ("raw", "margin", "lead", "ratio")
+
+
+def best_statistic(g):
+    """The statistic of a compared method that separates the claims of the development set best."""
+    return max(STATISTICS, key=lambda x: rates(g, x)["auc"])
 
 
 def main():
@@ -114,13 +154,15 @@ def main():
     q, p, rows = decisions(dev), decisions(test), []
     keep = ~q.name.eq("Ours, unknown recorder"), ~p.name.eq("Ours, unknown recorder")
     q, p = q[keep[0]], p[keep[1]]
+    print("Calibration of our ratio, fitted on the development days: slope %.2f, offset %.2f, doubt %.4f\n" % fit_calibration(q[q.name == "Ours"]))
     for (n, s), g in q.groupby(["name", "seconds"]):
         t = p[(p.name == n) & (p.seconds == s)]
-        stat = "clock" if n == "Ours" else max(("raw", "margin", "lead", "ratio"), key=lambda x: rates(g, x)["auc"])
+        stat = "clock" if n == "Ours" else best_statistic(g)
+        cost = cllr(ImpliedClock.calibrate(t["clock"].values) if n == "Ours" else logistic(g[stat], g.y)(t[stat]), t.y)
         for far in (.05, .01):
             tr, own = rates(g, stat, far=far), rates(t, stat, far=far)
             use = rates(t, stat, threshold=tr["threshold"])
-            rows.append(dict(method=n, seconds=s, statistic=stat, target_false_pct=100 * far, auc_test=own["auc"], accept_at_exact_rate=own["accept"], accept_dev_threshold=use["accept"], false_dev_threshold=use["false"]))
+            rows.append(dict(method=n, seconds=s, statistic=stat, target_false_pct=100 * far, auc_test=own["auc"], accept_at_exact_rate=own["accept"], accept_dev_threshold=use["accept"], false_dev_threshold=use["false"], cllr=cost))
     R = pd.DataFrame(rows).round(3)
     gains, rng = [], np.random.default_rng(0)
     for (pool, (s, target)), x in ((k, v) for pool in ("published", "control") for k, v in [((pool, g), h) for g, h in R.groupby(["seconds", "target_false_pct"])]):

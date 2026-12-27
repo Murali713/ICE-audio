@@ -36,12 +36,27 @@ def test_finds_time_and_clock():
         assert abs(r["time"] - (1500 + 2000 * k)) <= 1 and abs(r["ppm"] - 40) < 8, r
 
 
-def test_beats_rivals_only_in_the_right_period():
+def test_decision_only_in_the_right_period():
     p, others = grid(2, 1), [Reference(grid(2, s)) for s in range(2, 8)]
     c = clip(p, 3000, 120, -20, 0.8, 3)
     m = ImpliedClock()
-    assert m.verify(c, Reference(p), others)["lead"] > 10
-    assert m.verify(c, others[0], [Reference(p)] + others[1:])["lead"] < 0
+    good, bad = m.verify(c, Reference(p), others), m.verify(c, others[0], [Reference(p)] + others[1:])
+    assert good["ratio"] > 10 and good["lr"] > 50
+    assert bad["ratio"] < 0 and bad["lr"] < 1
+
+
+def test_probability_of_the_time():
+    """The stated probability is high for a clear hum and low for noise alone."""
+    p, m = grid(4, 1), ImpliedClock()
+    assert m.locate(clip(p, 3000, 60, 40, 0.8, 1), Reference(p))["probability"] > .99
+    assert m.locate(clip(p, 3000, 60, 40, 0.0, 1), Reference(p))["probability"] < .1
+
+
+def test_calibration():
+    """The calibrated ratio rises with the ratio, keeps its sign and is limited."""
+    x = np.array([-1e6, -5, 0, 5, 1e6])
+    y = ImpliedClock.calibrate(x)
+    assert (np.diff(y) > 0).all() and np.abs(y).max() < 7
 
 
 def test_evidence_formula():
@@ -60,7 +75,8 @@ def test_evidence_formula():
     s = w.sum(1)
     G = np.abs(np.stack([(u * np.exp(-2j * np.pi * 50e-6 * q * m.h[:, None] * t)).sum(1) for q in g])) ** 2 / s
     a = m.rho * (s * np.median(noise, 1))[:, None]
-    v = logsumexp(G[..., None] * a / (1 + a) - np.log1p(a), axis=2) - np.log(len(m.rho))
+    T, N = (np.abs(z) ** 2 * w).sum(1)[:, None], m.dof * z.shape[1]
+    v = logsumexp(N * np.log(T / (T - G[..., None] * a / (1 + a))) - np.log1p(a), axis=2) - np.log(len(m.rho))
     assert abs(logsumexp(v.sum(1) + lp) - y[700]) < 0.3
 
 
@@ -69,8 +85,19 @@ def test_volume_does_not_matter():
     c, m = clip(p, 700, 30, 10, 0.7, 2), ImpliedClock()
     a, b = (m.locate(Clip(c.z * g), Reference(p)) for g in (1, 1000))
     assert a["time"] == b["time"] and abs(a["evidence"] - b["evidence"]) < 0.5
-    x, y = (m.free_clock(Clip(c.z * g), Reference(p), a["time"], a["ppm"]) for g in (1, 1000))
-    assert abs(x["free"] - y["free"]) < 0.5
+    x, y = (m.day_evidence(Clip(c.z * g), Reference(p)) for g in (1, 1000))
+    assert abs(x["else_"] - y["else_"]) < 0.5
+
+
+def test_bitwise_matching():
+    """The compiled counting rule equals its definition."""
+    from baselines.matchers import NEAR, bitwise
+    r = np.random.default_rng(0)
+    ref = r.normal(size=3000) * .02
+    q = ref[700:760] + r.normal(size=60) * .002
+    y = bitwise(q, ref)
+    d = np.abs(ref[np.arange(len(ref) - 59)[:, None] + np.arange(60)] - q)
+    assert np.allclose(y, (d < NEAR).mean(1) - 1e-3 * np.minimum(d, .1).mean(1), atol=1e-6) and y.argmax() == 700
 
 
 def test_baseband():
@@ -111,21 +138,6 @@ def test_published_methods_follow_a_clean_hum():
             if w == 16 and "4000" not in name and "Hilbert" not in name and "Matrix" not in name:
                 o = match(f, conf, ref(w), ok[0] if ok else None, None, None, ref)["offset-free MSE"]
                 assert abs(int(o.argmax()) - 2000) <= 3, (name, int(o.argmax()))
-
-
-def test_loudness_beat_and_own_clock():
-    """Noise whose loudness follows the mains gives the time; a beat on the recorder's own clock loses its vote."""
-    from implied_clock.signals import beats
-    p, rate, sec, start = grid(1, 5), 8000, 60, 1200
-    r = np.random.default_rng(6)
-    t = np.arange(sec * rate) / rate
-    phase = np.interp(start + t, np.arange(len(p)) / FB, p) + 2 * np.pi * 50 * t
-    x = r.normal(size=len(t)) * 1000
-    z = (r.normal(size=(30, sec * FB)) + 1j * r.normal(size=(30, sec * FB))).astype(np.complex64)
-    for phi, right in ((2 * phase, True), (2 * np.pi * 100 * t, False)):
-        e = ImpliedClock(clocks=[0.0]).locate(Clip(z, *beats(x * (1 + 0.2 * np.cos(phi)), rate)), Reference(p))
-        assert (abs(e["time"] - start) <= 1) == right
-        assert right or e["evidence"] - e["runner_up"] < 10          # no false certainty
 
 
 if __name__ == "__main__":

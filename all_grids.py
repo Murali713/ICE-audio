@@ -29,7 +29,7 @@ def main():
         for s in p:
             for pool, use in (("published", ~control & ~p.index.str.startswith("Ours")), ("control", control)):
                 best = p.loc[use, s].idxmax()
-                for o in ("Ours", "Ours, unknown recorder"):
+                for o in (o for o in ("Ours", "Ours, unknown recorder") if o in p.index):
                     g, lo, hi, w, l, pv = paired(d[d.seconds == s], o, best)
                     gains.append(dict(grid=grid, seconds=s, ours=o, against=pool, best=best, ours_pct=p.loc[o, s], other_pct=p.loc[best, s], gain=g, low=lo, high=hi, recordings_better=w, recordings_worse=l, p=pv))
     T, G = pd.DataFrame(table).round(1), pd.DataFrame(gains).round({"p": 4}).round({c: 1 for c in ("ours_pct", "other_pct", "gain", "low", "high")})

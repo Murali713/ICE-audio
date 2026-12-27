@@ -13,10 +13,10 @@ from multiprocessing import Pool
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from homes_compare import DAYS, DEV, FB, hour, key, nominal, recordings, source
+from homes_compare import DAYS, DEV, FB, OTHER, hour, key, nominal, recordings, source
 
 LOG = "https://www.energy-charts.info/charts/frequency/data/de/day_{}_{}_{}.json"      # Fraunhofer ISE, Freiburg, 1 s, UTC, CC BY 4.0
-ALL_DAYS = [f"202311{d}" for d in range(15, 24)]
+ALL_DAYS = [f"202311{d:02d}" for d in range(5, 24)]              # one day more on each side
 
 
 def grid(homes):
@@ -26,10 +26,11 @@ def grid(homes):
         if not os.path.exists(path):
             subprocess.run(["curl", "-sSf", "-m", "120", "-o", path, LOG.format(d[:4], d[4:6], d[6:])], check=True)
         x = np.array(json.load(open(path))[0]["data"], float)
-        assert len(x) == 86400 and np.isfinite(x).all(), d
+        assert len(x) == 86400 and np.isfinite(x).mean() > 0.999, d
+        x = np.interp(np.arange(86400), np.flatnonzero(np.isfinite(x)), x[np.isfinite(x)])                      # single missing seconds
         f.append(x)
     cs = CubicSpline(np.arange(86400 * len(f) + 1), np.r_[0, np.cumsum(np.concatenate(f) - 50) * 2 * np.pi])
-    for d in DAYS:
+    for d in OTHER + DAYS:
         a = ALL_DAYS.index(d) * 86400
         np.save(f"{homes}/day_{d}.npy", cs(a + np.arange(86400 * FB + 1) / FB) - cs(a))
 
@@ -115,10 +116,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--homes", required=True)
     p.add_argument("--more", help="only add the true starts of another set, such as test2")
+    p.add_argument("--log-only", action="store_true", help="only prepare the grid log")
     a = p.parse_args()
     if a.more:
         other_hours(a.homes, a.more)
         raise SystemExit
     grid(a.homes)
+    if a.log_only:
+        raise SystemExit
     true_starts(a.homes)
     clocks(a.homes)

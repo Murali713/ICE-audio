@@ -15,14 +15,15 @@ from implied_clock import Clip, ImpliedClock
 from implied_clock.method import HUM
 from implied_clock.signals import FB
 
-GRID = {"block": (1.5, 2.0, 3.0, 4.0, 5.0), "top": (6, 10, 14, 20, 24, 30), "pool": (0.0, 0.25, 0.5, 0.75, 1.0), "clock_sd": (1.0, 2.0, 4.0, 8.0, 16.0)}
-BASE = dict(block=3.0, top=30, pool=0.5, clock_sd=4.0)
+GRID = {"block": (1.5, 2.0, 3.0, 4.0, 5.0), "top": (6, 10, 14, 20, 24, 30), "pool": (0.0, 0.25, 0.5, 0.75, 1.0), "clock_sd": (1.0, 2.0, 4.0, 8.0, 16.0),
+        "dof": (0.1, 0.25, 0.5, 1.0, 2.0)}
+BASE = dict(block=3.0, top=30, pool=0.5, clock_sd=4.0, dof=0.5)
 W = None
 
 
 def model(clocks, **change):
     s = {**BASE, **change}
-    return ImpliedClock(harmonics=[h for h in HUM if h <= s["top"]], block=s["block"], pool=s["pool"], clocks=clocks, clock_sd=s["clock_sd"])
+    return ImpliedClock(harmonics=[h for h in HUM if h <= s["top"]], block=s["block"], pool=s["pool"], clocks=clocks, clock_sd=s["clock_sd"], dof=s["dof"])
 
 
 def job(a):

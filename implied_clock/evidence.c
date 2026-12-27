@@ -5,7 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#define KMAX 160
+#define KMAX 32
 #define BMAX 256
 #define EMAX 512
 #define CHUNK 256
@@ -15,7 +15,6 @@ int evidence_search(const float *zr, const float *zi,      /* K x m clip baseban
                     int E, const float *cr, const float *ci, /* K x B x E clock rotation at block centres       */
                     const float *w, const float *lp,       /* K x B block weights (1/noise), E log prior        */
                     const float *tab, int nt, float dx,    /* K x nt evidence as a function of sqrt(gain), step */
-                    const float *rival,                    /* K: evidence of the rival explanation that needs no grid; a channel never counts below it */
                     float *best, float *offset)            /* per time: log-evidence, index of best offset      */
 {
   if (K > KMAX || B > BMAX || E > EMAX) return 1;
@@ -47,9 +46,10 @@ int evidence_search(const float *zr, const float *zi,      /* K x m clip baseban
    for (int j = 0; j < nq; j++) { long q = q0 + j;
     for (int e = 0; e < E; e++) S[e] = lp[e];
     for (int k = 0; k < K; k++) {
-      float x[EMAX] = {0}, y[EMAX] = {0}; const float *tk = tab + (long)k * nt, g = 1 / (sqrtf(den[k]) * dx);
+      float x[EMAX], y[EMAX]; const float *tk = tab + (long)k * nt, g = 1 / (sqrtf(den[k]) * dx);
       const float *ck = cr + (long)k * B * E, *dk = ci + (long)k * B * E, *P = Cr + (size_t)k * B * CHUNK + j, *R = Ci + (size_t)k * B * CHUNK + j;
       int b = 0;
+      for (int e = 0; e < E; e++) x[e] = y[e] = 0;
       for (; b + 4 <= B; b += 4) {                 /* four blocks at a time, to save memory traffic */
         const float *c0 = ck + (long)b * E, *c1 = c0 + E, *c2 = c1 + E, *c3 = c2 + E, *d0 = dk + (long)b * E, *d1 = d0 + E, *d2 = d1 + E, *d3 = d2 + E;
         float p0 = P[b * CHUNK], p1 = P[(b + 1) * CHUNK], p2 = P[(b + 2) * CHUNK], p3 = P[(b + 3) * CHUNK];
@@ -66,7 +66,7 @@ int evidence_search(const float *zr, const float *zi,      /* K x m clip baseban
       for (int e = 0; e < E; e++) {
         float u = sqrtf(x[e] * x[e] + y[e] * y[e]) * g; int i = (int)u; i = i > nt - 2 ? nt - 2 : i; u -= i;
         float v = tk[i] * (1 - u) + tk[i + 1] * u;
-        S[e] += v > rival[k] ? v : rival[k];
+        S[e] += v;
       }
     }
     float top = -1e30f; int at = 0;

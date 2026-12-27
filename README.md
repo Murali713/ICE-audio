@@ -5,8 +5,10 @@ frequency*.
 
 The hum of the power grid in a recording is the waveform of the grid seen through the clock of the recorder. For every candidate
 time, exactly one clock turns the logged grid waveform into the recorded hum. This implied clock is steady only at the true time.
-ICE computes the evidence of a steady clock for every second of a day from 20 harmonics. A decision score then states whether a
-recording belongs to a claimed day. No frequency is estimated and no part of the method is trained.
+ICE computes the evidence of a steady clock for every second of a day from 20 harmonics. The result is the time together with the
+probability that it is correct. For the decision whether a recording belongs to a claimed day, ICE gives a likelihood ratio, in which
+a recording at another time is described by an implied clock that varies like the grid. No frequency is estimated and no part of the
+method is trained.
 
 ## Installation
 
@@ -29,12 +31,12 @@ from implied_clock import Clip, ImpliedClock, Reference
 
 ice = ImpliedClock(clocks=None)                       # or the known rate errors of this type of recorder in ppm
 out = ice.locate(Clip.from_wav("clip.wav"), Reference.from_wav("reference_day.wav"))
-out["time"], out["ppm"]                               # start in seconds after the start of the reference, rate of the clock
+out["time"], out["probability"], out["ppm"]           # start in seconds after the start of the reference, probability, clock rate
 ```
 
 The reference is a recording of the mains voltage or `Reference(phase)` with the phase deviation of the grid at 4 samples per
-second. The thresholds of the decision score for clips of 30, 60 and 120 s are 0.64, 1.14 and 2.53 at 1% false matches and 0.51,
-0.57 and 0.56 at 5%. They assume eight rival days.
+second. `ice.verify(clip, reference, rivals)` adds the likelihood ratio `lr` of the decision on a claimed day. `rivals` are the
+references of other days; the calibration was made with eight of them.
 
 ## Reproduction of the paper
 
@@ -51,12 +53,13 @@ clip. The complete computation from the public recordings takes several hours on
 | Script | Result in the paper |
 |---|---|
 | `compare.py`, `report.py` | time of recording and decision on a claimed day, recordings from China |
-| `homes.py`, `homes_prepare.py`, `homes_compare.py`, `homes_report.py` | recordings in homes, both tests |
+| `homes.py`, `homes_prepare.py`, `homes_compare.py`, `homes_report.py` | recordings in homes, tests A, B and C |
 | `second_grid.py`, `all_grids.py` | waveforms of the American, French, Russian and Swedish grids |
 | `compressed_audio.py` | compressed audio and telephone channels |
 | `simulate.py` | simulation |
 | `wrong_times.py`, `validate_loss.py` | clock required at a wrong time, check of the energy loss (Propositions 1 and 2) |
 | `ablation.py`, `sensitivity.py` | ablation study and sensitivity to the settings |
+| `figures/confidence.py` | reliability of the stated probability and of the likelihood ratio |
 | `figures/` | figures, LaTeX tables and numbers of the text |
 
 ## Structure
@@ -81,7 +84,11 @@ tests/               unit tests
   on the development set. For the homes, they were selected again on homes 1 to 3. The tests use homes 4 to 7.
 * The known rate errors of the recorders come from development recordings of other days, and for the homes from homes 1 to 3. The
   variant "unknown recorder" uses none.
-* For the decision, every method uses the same eight rival days. Each compared method uses the best of four decision statistics.
+* Six matching rules are available to every compared method: mean squared error with and without offset, correlation, masked error,
+  dynamic matching and bitwise similarity.
+* For the decision, every method uses the same eight rival days. Each compared method uses the best of four decision statistics and a
+  calibration of its own for every clip length, both from the development set. ICE uses one calibration for all lengths and data.
+* Test C in the homes was scored once, after all methods, settings and calibrations had been fixed. Its rules were written before.
 * The methods named "Strengthened" are controls and not published methods. They are frequency estimators that receive the
   harmonics of ICE and the known rate errors.
 
@@ -102,14 +109,10 @@ estimator were weaker on the development set and appear only in the saved scores
 
 ## Remarks on the results
 
-* Test days: the Chinese test days were also scored with earlier versions of the method. The free-clock gain of the decision score
-  was introduced after a weakness was seen there at 120 s. Its formula was chosen on the development set.
-* Homes: the first test was scored with a rate error of -7 ppm for development recorder 3, which had been saved before its start
-  times were final. The corrected value is -5 ppm. ICE and the controls were computed again. The result of ICE for 30 s changed
-  from 24.0% to 24.5%, the other values did not change at this precision.
-* Homes: loudness beats of broadband noise were specified as part of the method for the second test. They changed the result by
-  -1.1, -0.5, +0.9 and +0.3 points for 30, 60, 120 and 300 s. The method of the paper does not use them. `Clip.from_wav(path,
-  hear_beats=True)` switches them on.
+* The Chinese test days and the tests A and B in the homes were also scored with earlier forms of the method (version 1.0.1 of this
+  repository). Test C was reserved for the final form.
+* Loudness beats of broadband noise were part of the design for test B (`docs/homes_protocol.md`). They brought no gain and were
+  removed from the method.
 * The lead over the compared methods is not significant for every condition. `reference_results/all_grids_gain.csv` and
   `reference_results/match_gain.csv` list all intervals.
 * Random seeds are fixed. Small differences can occur with other library versions; `check_results.py` reports them.
@@ -123,9 +126,6 @@ The recordings are not copied here. They are available from their providers:
 * Grid frequency of Freiburg, Fraunhofer ISE, https://www.energy-charts.info, CC BY 4.0
 * Frequency of the American western grid, https://github.com/jp3141/60Hz
 * Database of power grid frequency measurements, Karlsruhe Institute of Technology, https://osf.io/by5hu
-
-`saved_run/homes/beat_example.npz` contains the envelope around 100 Hz of two short sections of The Sounds of Home and the grid
-frequency at the same time. It is subject to CC BY 4.0. Changes: envelope of one frequency band instead of audio.
 
 ## License
 

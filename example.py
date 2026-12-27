@@ -29,4 +29,4 @@ clip = Clip(noise + amplitude * np.exp(1j * h[:, None] * (phase[START * FB: STAR
 out = ImpliedClock().locate(clip, Reference(phase))
 print(f"start of the clip    true {START} s    estimated {out['time']} s")
 print(f"rate of the clock    true {PPM:+.0f} ppm    estimated {out['ppm']:+.0f} ppm")
-print(f"evidence             {out['evidence'] - out['runner_up']:.1f} nats above the next best time")
+print(f"probability          {100 * out['probability']:.1f}% that the start is correct within 3 s")

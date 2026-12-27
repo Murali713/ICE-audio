@@ -1,13 +1,12 @@
 """Our method: decide when a recording was made by whether its recorder would need a physically possible clock.
 
 A recording is the grid's own waveform seen through the recorder's clock. At the true time the only unknowns are a
-constant clock offset and one complex amplitude per harmonic. At a wrong time the clock would have to speed up and slow
-down. For every candidate time we compute the Bayesian evidence that the clip holds that hour's grid waveform under a
-steady clock, averaging over the unknown amplitudes and clock offset. No frequency is estimated and nothing is trained.
-
-The method listens to tones (mains harmonics). As an option it also hears beats (loudness of broadband sound that follows the
-mains). A beat must stand up against a rival explanation: that it keeps a clock of its own, such as the recorder's crystal, or that
-there is no beat at all. Beats helped in one development home and not in the test homes, so they are off by default.
+constant clock offset, one complex amplitude and one noise level per harmonic. At a wrong time the clock would have to speed up
+and slow down. For every candidate time we compute the Bayesian evidence that the clip holds that hour's grid waveform under a
+steady clock, averaging over the unknown amplitudes, noise levels and clock offset. No frequency is estimated and nothing is
+trained. The evidences of all times of a day give the probability of the best time. For the question whether a clip belongs to a
+claimed day, the evidence of the day is divided by the evidence of a recording at another time, for which the implied clock
+varies as much as the phase of the grid does.
 """
 import ctypes
 import hashlib
@@ -21,10 +20,13 @@ import scipy.fft as sf
 from numpy.ctypeslib import ndpointer
 from scipy.special import logsumexp
 
-from .signals import FB, HARMONICS, baseband, beats, read_wav
+from .signals import FB, HARMONICS, baseband, read_wav
 
 _LIB = None
 HUM = tuple(sorted(set(range(2, 31, 2)) | {3, 5, 7, 9, 11}))
+DEGREE = 5                                                           # the implied clock is described by Legendre polynomials 1..5
+TURN = 2 * np.pi * 50                                                # radians of the 50 Hz phase per second of clock error
+CALIBRATION = (0.42, -0.12, 0.0018)                                 # slope, offset and doubt, fitted on the Chinese development days
 
 
 def _library():
@@ -43,24 +45,20 @@ def _library():
         f = ndpointer(np.float32, flags="C")
         i, l, r = ctypes.c_int, ctypes.c_long, ctypes.c_float
         _LIB = ctypes.CDLL(so).evidence_search
-        _LIB.argtypes = [f, f, f, f, i, l, i, i, i, i, f, f, f, f, f, i, r, f, f, f]
+        _LIB.argtypes = [f, f, f, f, i, l, i, i, i, i, f, f, f, f, f, i, r, f, f]
         _LIB.restype = i
     return _LIB
 
 
 @dataclass
 class Clip:
-    """z: baseband of harmonics 1..30, shape (30, samples), FB samples per second. beats: baseband of the beats, one row each, and
-    beat_h: the multiple of 50 Hz of every row (None: the method listens to tones only)."""
+    """z: baseband of harmonics 1..30, shape (30, samples), FB samples per second."""
     z: np.ndarray
-    beats: np.ndarray = None
-    beat_h: np.ndarray = None
 
     @classmethod
-    def from_wav(cls, path, hear_beats=False):
+    def from_wav(cls, path):
         rate, x = read_wav(path)
-        x = x[: len(x) // rate * rate]
-        return cls(baseband(x, rate, 50.0 * HARMONICS), *(beats(x, rate) if hear_beats else ()))
+        return cls(baseband(x[: len(x) // rate * rate], rate, 50.0 * HARMONICS))
 
 
 @dataclass
@@ -83,19 +81,20 @@ class ImpliedClock:
     spread      largest clock offset (ppm) left inside a block; wider ranges are searched piece by piece
     clocks      clock offsets (ppm) seen from recorders of this kind; None = unknown recorder, flat over +-span
     clock_sd    spread (ppm) allowed around each known offset
-    own_clock   prior odds (nats) that a beat follows a clock of its own instead of the mains
-    proof       nats a beat must reach before it counts
+    dof         independent samples per baseband sample, for the unknown noise level of a harmonic
+    wander      size (s) of the slow clock variation that a real recorder may show in the decision, and its prior probability
     """
 
-    def __init__(self, harmonics=HUM, block=3.0, pool=0.5, spread=15.0, clocks=None, clock_sd=4.0, span=120.0, strengths=(-4.0, 1.5, 10), own_clock=-2.0, proof=3.0):
+    def __init__(self, harmonics=HUM, block=3.0, pool=0.5, spread=15.0, clocks=None, clock_sd=4.0, span=120.0, strengths=(-4.0, 1.5, 10), dof=0.5,
+                 wander=(20e-6, 0.02)):
         self.h = np.asarray(harmonics)
         self.n = int(round(block * FB))
         self.pool, self.spread = pool, spread
         self.clocks = None if clocks is None else np.asarray(clocks, float)
         self.clock_sd, self.span = clock_sd, span
         self.rho = np.logspace(*strengths)          # prior: hum-to-noise ratio of a harmonic, uniform in log scale
-        self.own_clock, self.proof = own_clock, proof
-        self._cache = {}
+        self.dof, self.wander = dof, wander
+        self._cache, self._shapes = {}, {}
 
     # ---- pieces ------------------------------------------------------------------------------------------------------
     def block_noise(self, z):
@@ -112,6 +111,14 @@ class ImpliedClock:
         against the noise of the same clip and harmonic, so the volume of a recording does not matter."""
         return self.n * np.median(noise, axis=1, keepdims=True) / noise
 
+    def gain_table(self, x, s, energy, samples):
+        """Log Bayes factor of hum against noise alone as a function of x = sqrt(matched energy), one row per harmonic. Averaged over
+        the hum strength; the noise level of the harmonic is known only up to a factor, which is integrated out."""
+        a = self.rho * np.asarray(s)[:, None]                        # strength x energy collected
+        f, N = a / (1 + a), self.dof * samples
+        left = np.maximum(energy[:, None, None] - f[:, None] * np.minimum(x ** 2, energy[:, None])[:, :, None], 1e-3 * samples)
+        return logsumexp(N * np.log(energy[:, None, None] / left) - np.log1p(a)[:, None], axis=2) - np.log(len(self.rho))
+
     def clock_grid(self, seconds):
         """Clock offsets to average over and their log prior."""
         fine = 0.5 / (self.h.max() * 50 * seconds) * 1e6          # half a radian or so at the highest harmonic
@@ -125,33 +132,19 @@ class ImpliedClock:
         lp = logsumexp(-0.5 * ((g[:, None] - self.clocks) / self.clock_sd) ** 2, axis=1)
         return g, lp - logsumexp(lp)
 
-    def rival(self, zs, w, tab, dx, tones):
-        """What a channel is worth without the grid. Tones: nothing to beat. Beats: the larger of the proof level and the evidence of
-        a constant frequency within +-1.5 Hz of the nominal beat, averaged over that range."""
-        K, m = zs.shape
-        r = np.full(K, -1e9)
-        if tones < K:
-            P = np.abs(sf.fft(zs[tones:] * np.repeat(w[tones:], self.n, 1), 4 * m, axis=1)) ** 2 / (w[tones:].sum(1, keepdims=True) * self.n)
-            P = P[:, np.abs(np.fft.fftfreq(4 * m, 1 / FB)) < 1.5]
-            ix = np.minimum(np.sqrt(P) / dx, tab.shape[1] - 1).astype(int)
-            own = logsumexp(np.take_along_axis(tab[tones:], ix, 1), axis=1) - np.log(P.shape[1])
-            r[tones:] = np.maximum(own + self.own_clock, self.proof)
-        return r
-
-    def channels(self, clip):
-        """Rows of the clip used as witnesses and their multiples of 50 Hz."""
-        if clip.beats is None or not len(clip.beats):
-            return clip.z[self.h - 1], self.h
-        m = min(clip.z.shape[1], clip.beats.shape[1])
-        return np.concatenate([clip.z[self.h - 1][:, :m], clip.beats[:, :m]]), np.r_[self.h, clip.beat_h]
-
-    def _phasors(self, ref, h):
-        key = (id(ref), tuple(h))
+    def _phasors(self, ref):
+        h, key = self.h, id(ref)
         if key not in self._cache:
             self._cache.clear()
             L = len(ref.phase)
             a = np.zeros((len(h), (L // FB + 1) * FB), np.complex64)      # reordered so that whole-second steps are contiguous
-            a[:, :L] = np.exp(-1j * np.outer(h, ref.phase))
+            one = np.exp(-1j * ref.phase)
+            power, at = one.copy(), 1
+            for k in np.argsort(h, kind="stable"):                        # powers of one phasor
+                while at < h[k]:
+                    power *= one
+                    at += 1
+                a[k, :L] = power
             a = a.reshape(len(h), -1, FB).swapaxes(1, 2)
             self._cache[key] = (np.ascontiguousarray(a.real), np.ascontiguousarray(a.imag), ref)
         return self._cache[key]
@@ -159,9 +152,9 @@ class ImpliedClock:
     # ---- main calls --------------------------------------------------------------------------------------------------
     def evidence(self, clip, ref):
         """Log-evidence of every start time (1 s steps) against 'noise only', and the implied clock offset in ppm."""
-        z, h = self.channels(clip)
-        n, B = self.n, z.shape[1] // self.n
-        z = z[:, : n * B]
+        h = self.h
+        n, B = self.n, clip.z.shape[1] // self.n
+        z = clip.z[h - 1][:, : n * B]
         noise = self.block_noise(z)
         w = 1 / noise
         scale = np.sqrt(w.max(1, keepdims=True))                     # keeps single precision safe
@@ -170,10 +163,8 @@ class ImpliedClock:
         s = self.collected(noise).sum(1)                             # energy collected from hum as strong as the noise
         top = np.sqrt((np.abs(z) ** 2 / np.repeat(noise, n, 1)).sum(1).max()) * 1.01 + 1
         x = np.linspace(0, top, 6000)
-        a = self.rho * s[:, None]                                    # strength x energy
-        tab = logsumexp((a / (1 + a))[:, None] * (x ** 2)[None, :, None] - np.log1p(a)[:, None], axis=2) - np.log(len(self.rho))
-        rival = self.rival(zs, w, tab, x[1], len(self.h))
-        rr, ri, _ = self._phasors(ref, h)
+        tab = self.gain_table(x[None], s, (np.abs(z) ** 2 / np.repeat(noise, n, 1)).sum(1), n * B)
+        rr, ri, _ = self._phasors(ref)
         L = len(ref.phase)
         nl = (L - n * B) // FB + 1
         best, ppm = np.full(nl, -1e30, np.float32), np.zeros(nl, np.float32)
@@ -186,86 +177,182 @@ class ImpliedClock:
             pl = lp[(g >= left[0]) & (g <= left[0] + 2 * self.spread)]
             left = left[left > part[-1]]
             mid = (part[0] + part[-1]) / 2
-            pg, pl = (np.pad(q, (0, -len(q) % 16), constant_values=v) for q, v in ((part, mid), (pl, -1e6)))   # whole registers
+            pg, pl = (np.pad(q, (0, -len(q) % 8), constant_values=v) for q, v in ((part, mid), (pl, -1e6)))   # whole registers
             zp = (zs * np.exp(turn * mid * ts)).astype(np.complex64)
             rot = np.exp(turn[:, :, None] * (t - t.mean())[None, :, None] * (pg - mid)).astype(np.complex64)
             y, at = np.empty(nl, np.float32), np.empty(nl, np.float32)
-            if _library()(c(zp.real), c(zp.imag), rr, ri, len(h), L, n, B, FB, len(pg), c(rot.real), c(rot.imag), c(w), c(pl), c(tab), len(x), x[1], c(rival), y, at):
-                raise ValueError("clip too long or too many channels for the search kernel (256 blocks, 160 channels)")
+            if _library()(c(zp.real), c(zp.imag), rr, ri, len(h), L, n, B, FB, len(pg), c(rot.real), c(rot.imag), c(w), c(pl), c(tab), len(x), x[1], y, at):
+                raise ValueError("clip too long or too many harmonics for the search kernel (256 blocks, 32 harmonics)")
             ppm = np.where(y > best, pg[at.astype(int)], ppm)
             best = np.logaddexp(best, y)
         if ref.ok is not None:
             best = np.where(ref.ok[:nl], best, -1e30)
         return best, ppm
 
-    def locate(self, clip, ref, guard=20):
-        """Best start time in seconds from the start of the reference, its log-evidence, runner-up and implied clock."""
+    def locate(self, clip, ref, guard=20, near=3):
+        """Best start time in seconds from the start of the reference, its log-evidence, runner-up and implied clock.
+        probability: share of the whole day's evidence that lies within +-near seconds of the best time.
+        day: log of the mean evidence over the day."""
         y, ppm = self.evidence(clip, ref)
         j = int(y.argmax())
         other = y.copy()
         other[max(0, j - guard): j + guard + 1] = -1e30
-        return dict(time=j, evidence=float(y[j]), runner_up=float(other.max()), ppm=float(ppm[j]))
+        ok = y > -1e29
+        total = logsumexp(y[ok].astype(float))
+        close = logsumexp(y[max(0, j - near): j + near + 1].astype(float))
+        return dict(time=j, evidence=float(y[j]), runner_up=float(other.max()), ppm=float(ppm[j]),
+                    probability=float(np.exp(min(close - total, 0))), day=float(total - np.log(ok.sum())))
 
-    def free_clock(self, clip, ref, time, ppm, degree=5, rounds=30):
-        """How much better could a clock that is allowed to speed up and slow down explain the clip at this time?
-        A real recorder gains little. A wrong time needs an impossible clock, so it gains a lot.
-        Returns the evidence under the steady clock, under the free clock, and the clock variation (ppm rms) that it needs."""
-        n, B = self.n, clip.z.shape[1] // self.n
-        z = clip.z[self.h - 1][:, : n * B]
-        sub = 4                                                      # 1 s pieces, so that a varying clock can be followed
-        noise = self.block_noise(z)
-        w = np.repeat(1 / noise, n, 1)
-        t = (np.arange(n * B) + 0.5) / FB
-        p = ref.phase[time * FB: time * FB + n * B]
-        z = z * np.exp(-1j * self.h[:, None] * (p + 2 * np.pi * 50e-6 * ppm * t))
-        J = n * B // sub
-        c, W = ((q[:, : J * sub].reshape(len(self.h), J, sub).sum(2)) for q in (z * w, w))
-        S = W.sum(1)
-        x = np.linspace(-1, 1, J)
-        P = [np.polynomial.legendre.Legendre.basis(q) for q in range(1, degree + 1)]
-        A = np.stack([q(x) for q in P])
-        slope = np.stack([q.deriv()(x) for q in P]) * 2 / (J * sub / FB) / (2 * np.pi * 50) * 1e6
-        a_ = self.rho * (S * np.median(noise, axis=1))[:, None]
+    # ---- decision on a claimed day -----------------------------------------------------------------------------------
+    def shape(self, ref, samples, count=1000):
+        """How the phase of the grid varies within a clip: covariance of the Legendre coefficients 1..5 of the log, from random
+        sections of the reference. A clock rate of up to some tens of ppm is added to the slope."""
+        key = (id(ref), samples)
+        if key not in self._shapes:
+            J = samples // FB
+            V = np.polynomial.legendre.legvander(np.linspace(-1, 1, J), DEGREE)
+            can = np.arange(0, len(ref.phase) - samples, FB) if ref.ok is None else np.flatnonzero(ref.ok[: (len(ref.phase) - samples) // FB]) * FB
+            k = np.random.default_rng(1).choice(can, count)
+            y = ref.phase[k[:, None] + np.arange(J * FB)].reshape(count, J, FB).mean(2)
+            c = np.linalg.lstsq(V, y.T, rcond=None)[0][1:]
+            self._shapes[key] = (np.cov(c) + np.diag(np.r_[(TURN * samples / FB / 2 * 30e-6) ** 2, np.zeros(DEGREE - 1)]), ref)
+        return self._shapes[key][0]
 
-        def evidence(q):
-            G = np.abs((c * np.exp(-1j * np.outer(self.h, q @ A))).sum(1)) ** 2 / S
-            return float((logsumexp(G[:, None] * a_ / (1 + a_) - np.log1p(a_), axis=1) - np.log(len(self.rho))).sum())
-
-        steady = max(evidence(np.r_[q, np.zeros(degree - 1)]) for q in np.linspace(-.1, .1, 9))
-        best = (steady, np.zeros(degree))
-        for s2 in (-2.4, -1.2, -.5, 0, .5, 1.2, 2.4):
-            for s3 in (-.8, -.3, 0, .3, .8):
-                q = np.zeros(degree)
-                q[1], q[2] = s2, s3
-                for _ in range(rounds):
-                    u = c * np.exp(-1j * np.outer(self.h, q @ A))
-                    am = u.sum(1) / S
-                    f = W * (np.abs(am) ** 2 * self.h ** 2)[:, None]
-                    g = (np.imag(u * np.conj(am)[:, None]) * self.h[:, None]).sum(0)
-                    d = np.linalg.solve((A * f.sum(0)) @ A.T + 1e-6 * f.sum() * np.eye(degree) + 1e-9 * np.eye(degree), A @ g)
-                    d *= min(1, .3 / max(np.abs(d).max(), 1e-9))
-                    q = q + d
-                    if np.abs(d).max() < 1e-3:
-                        break
-                e = evidence(q)
-                if e > best[0]:
-                    best = (e, q)
-        v = best[1] @ slope
-        return dict(steady=steady, free=best[0], wander=float((v - v.mean()).std()))
+    def day_evidence(self, clip, ref, found=None):
+        """Everything the decision needs from one day. `found`: result of `locate` for this day.
+        same: log-evidence that the clip was made on this day with a steady clock (start refined to 1/4 s, small wander allowed)
+        else_: log-evidence that the clip was made at another time, with a grid phase that varies like that of the log
+        gain: what a free clock adds at the best time; wobble: variation of its rate, ppm rms"""
+        found = found or self.locate(clip, ref)
+        fit, j = _Implied(self, clip), found["time"] * FB
+        shifts = [k for k in (-2, -1, 0, 1, 2) if 0 <= j + k and j + k + fit.m <= len(ref.phase)]
+        fit.set(np.stack([ref.phase[j + k: j + k + fit.m] for k in shifts]), found["ppm"])
+        e, q = fit.climb(np.zeros((len(shifts), DEGREE)), slope_only=True)
+        b = int(e.argmax())
+        steady, p = float(e[b]), ref.phase[j + shifts[b]: j + shifts[b] + fit.m]
+        starts = np.array([[0, u, v, 0, 0] for u in (-2.4, -1.2, -.5, 0, .5, 1.2, 2.4) for v in (-.8, -.3, 0, .3, .8)] + [[q[b][0], 0, 0, 0, 0]])
+        fit.set(np.repeat(p[None], len(starts), 0), found["ppm"])
+        e, q = fit.climb(starts)
+        sd, prior = self.wander
+        slow = max(float(e[k]) + fit.within(q[k], fit.information(q[k]), sd) for k in {int(e.argmax()), len(starts) - 1})
+        same = np.logaddexp(steady + np.log1p(-prior), slow + np.log(prior)) + found["day"] - found["evidence"]
+        b = int(e.argmax())
+        J = fit.m // FB
+        log = np.linalg.lstsq(np.polynomial.legendre.legvander(np.linspace(-1, 1, J), DEGREE), p[: J * FB].reshape(J, FB).mean(1), rcond=None)[0][1:]
+        S, c = self.shape(ref, fit.m), log + q[b]
+        else_ = float(e[b]) - .5 * c @ np.linalg.solve(S, c) - .5 * np.linalg.slogdet(np.eye(DEGREE) + S @ fit.information(q[b]))[1]
+        v = q[b] @ fit.slope
+        return dict(same=float(same), else_=float(else_), steady=steady, gain=float(max(e[b] - steady, 0)), wobble=float((v - v.mean()).std()))
 
     @staticmethod
-    def plausibility(lead, gain):
-        """Our match score: lead over the best rival period against what an impossible clock would still gain (both in nats)."""
-        return (lead + 10) / (np.maximum(gain, 0) + 20)
+    def log_ratio(same, else_, rivals):
+        """Log-likelihood ratio (nats): made on the claimed day against made at another time. The other time is described by the
+        implied clock and by the evidence of the rival days."""
+        rivals = np.atleast_2d(np.asarray(rivals, float))
+        return np.asarray(same) - np.logaddexp(else_, logsumexp(rivals, axis=-1) - np.log(rivals.shape[-1]))
+
+    @staticmethod
+    def calibrate(ratio, parameters=CALIBRATION):
+        """Calibrated log-likelihood ratio (nats). The doubt limits the statement that a single clip can support."""
+        a, b, d = parameters
+        r = a * np.clip(ratio, -1e3, 1e3) + b
+        return np.logaddexp(np.log1p(-d) + r, np.log(d)) - np.logaddexp(np.log(d) + r, np.log1p(-d))
 
     def verify(self, clip, ref, rivals, guard=20):
-        """Was the clip made in the period covered by `ref`? `rivals` are references of other periods.
-        Adds to `locate`: the lead (nats) over the best rival, the steady, free and wander values of the clock check,
-        the match score, and the rank p-value among the rivals."""
+        """Was the clip made in the period covered by `ref`? `rivals` are references of other periods. Adds to `locate`: the
+        log-likelihood ratio (ratio, nats), its calibrated value (lr, as a factor) and the parts it was made of."""
         r = self.locate(clip, ref, guard)
-        rv = np.array([self.locate(clip, q, guard)["evidence"] for q in rivals])
-        r.update(self.free_clock(clip, ref, r["time"], r["ppm"]))
-        r["lead"] = float(r["evidence"] - rv.max())
-        r["match"] = float(self.plausibility(r["lead"], r["free"] - r["steady"]))
-        r["p"] = float((1 + (rv >= r["evidence"]).sum()) / (1 + len(rv)))
+        r.update(self.day_evidence(clip, ref, r))
+        other = [self.day_evidence(clip, q)["same"] for q in rivals]
+        r["ratio"] = float(self.log_ratio(r["same"], r["else_"], other)[0])
+        r["lr"] = float(np.exp(self.calibrate(r["ratio"])))
         return r
+
+
+class _Implied:
+    """Evidence of a clip at one time as a function of the implied clock q (Legendre coefficients 1..5 of the clock error, in radians
+    of the 50 Hz phase). Works on many starting points at once."""
+
+    def __init__(self, model, clip):
+        n, B = model.n, clip.z.shape[1] // model.n
+        self.model, self.h, self.m, self.samples = model, model.h, n * B, n * B
+        self.z = clip.z[model.h - 1][:, : n * B]
+        noise = model.block_noise(self.z)
+        self.w = np.repeat(1 / noise, n, 1)
+        J = n * B // FB                                              # 1 s pieces, so that a varying clock can be followed
+        self.W = self.w[:, : J * FB].reshape(len(self.h), J, FB).sum(2)
+        self.S = self.W.sum(1)
+        self.a = model.rho * (self.S * np.median(noise, axis=1))[:, None]
+        self.T = (np.abs(self.z) ** 2 * self.w).sum(1)
+        x, P = np.linspace(-1, 1, J), [np.polynomial.legendre.Legendre.basis(k) for k in range(1, DEGREE + 1)]
+        self.A = np.stack([p(x) for p in P])
+        self.mean = self.W @ self.A.T / self.S[:, None]
+        self.slope = np.stack([p.deriv()(x) for p in P]) * 2 / J / TURN * 1e6      # ppm per radian
+
+    def set(self, phases, ppm):
+        """phases: phase of the log for every starting point."""
+        t = (np.arange(self.m) + 0.5) / FB
+        J = self.A.shape[1]
+        p, back = np.unique(phases, axis=0, return_inverse=True)
+        z = self.z * self.w * np.exp(-1j * self.h[:, None] * (p[:, None] + TURN * 1e-6 * ppm * t))
+        self.c = z[:, :, : J * FB].reshape(len(p), len(self.h), J, FB).sum(3)[back.ravel()]
+
+    def evidence(self, q, full=False, rows=None):
+        """Log-evidence for every row of q; with full=True also the derivative with respect to the matched energy and the residuals."""
+        c = self.c if rows is None else self.c[rows]
+        u = c * np.exp(-1j * self.h[:, None] * (q @ self.A)[:, None])
+        am = u.sum(2) / self.S
+        G = np.minimum(np.abs(am) ** 2 * self.S, self.T)
+        f, N = self.a / (1 + self.a), self.model.dof * self.samples
+        left = np.maximum(self.T[:, None] - G[:, :, None] * f, 1e-3 * self.samples)
+        l = N * np.log(self.T[:, None] / left) - np.log1p(self.a)
+        k = logsumexp(l, axis=2)
+        e = (k - np.log(len(self.model.rho))).sum(1)
+        return (e, (np.exp(l - k[:, :, None]) * N * f / left).sum(2), u, am) if full else e
+
+    def _hessian(self, d, am):
+        k = 2 * np.abs(am) ** 2 * self.h ** 2 * d
+        return np.einsum("ph,hj,aj,bj->pab", k, self.W, self.A, self.A, optimize=True) - np.einsum("ph,h,ha,hb->pab", k, self.S, self.mean, self.mean, optimize=True)
+
+    def information(self, q):
+        """Information matrix of the implied clock at q (first starting point's log)."""
+        _, d, _, am = self.evidence(q[None], True, slice(0, 1))
+        return self._hessian(d, am)[0]
+
+    def climb(self, q, slope_only=False, rounds=30):
+        """Gauss-Newton ascent from every row of q, with step halving."""
+        q, I = q.astype(float).copy(), np.eye(DEGREE)
+        use = np.ones(DEGREE, bool) if not slope_only else np.arange(DEGREE) == 0
+        on, value = np.arange(len(q)), self.evidence(q)
+        for _ in range(rounds):
+            _, d, u, am = self.evidence(q[on], True, on)
+            g = 2 * np.einsum("phj,ph,aj->pa", np.imag(u * np.conj(am)[:, :, None]), self.h * d, self.A, optimize=True)
+            H = self._hessian(d, am)
+            H = H + (1e-6 * np.trace(H, axis1=1, axis2=2) + 1e-9)[:, None, None] * I
+            step = np.zeros_like(g)
+            step[:, use] = np.linalg.solve(H[:, use][:, :, use], g[:, use][:, :, None])[:, :, 0]
+            step *= np.minimum(1, .5 / np.maximum(np.abs(step).max(1), 1e-9))[:, None]
+            better = np.zeros(len(on))
+            wait = np.arange(len(on))
+            for _ in range(5):
+                e = self.evidence(q[on[wait]] + step[wait], rows=on[wait])
+                up = e >= value[on[wait]] - 1e-9
+                k = wait[up]
+                better[k] = e[up] - value[on[k]]
+                q[on[k]] += step[k]
+                value[on[k]] = e[up]
+                wait = wait[~up]
+                if not len(wait):
+                    break
+                step[wait] /= 2
+            on = on[better > 1e-3]
+            if not len(on):
+                break
+        return value, q
+
+    def within(self, q, F, sd):
+        """Log of the evidence that remains, relative to the peak, if the curvature of the clock (coefficients 2..5) must come from a
+        normal distribution of width sd seconds."""
+        V = np.linalg.pinv(F + 1e-9 * np.eye(DEGREE))[1:, 1:]
+        M = V + (sd * TURN) ** 2 * np.eye(DEGREE - 1)
+        return float(-.5 * q[1:] @ np.linalg.solve(M, q[1:]) + .5 * np.linalg.slogdet(V)[1] - .5 * np.linalg.slogdet(M)[1])

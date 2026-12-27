@@ -190,7 +190,7 @@ def job(a):
                 want.setdefault((n, int(w)), []).append(mm)
             if only == "ours":
                 want = {}
-            for n, w, fr, conf, ok in C.tracks(z, a8, sec, want, only) if want else ():
+            for n, w, fr, conf, ok in C.tracks(z, a8, sec, want) if want else ():
                 if (n, w) not in want:
                     continue
                 for tag, d in P:
@@ -198,14 +198,12 @@ def job(a):
                     for mm in want[(n, w)]:
                         add(f"{n} | {mm} | {w}", tag, d, *((-10 ** 9, -1e30, -1e30) if o is None else C.best(np.where(free[d][: len(o[mm])], o[mm], -1e30))))
             clip = Clip(z)
-            for tag, d in P if only != "new" else []:
+            for tag, d in P if only != "changed" else []:
                 R = Reference(G.days[d], free[d])
-                for name, M in (("Ours", ImpliedClock(clocks=clocks)), ("Ours, unknown recorder", ImpliedClock())):
-                    if name != "Ours" and tag != "true":
-                        continue
-                    e = M.locate(clip, R)
-                    more = M.free_clock(clip, R, e["time"], e["ppm"]) if name == "Ours" else {}
-                    add(name, tag, d, e["time"], e["evidence"], e["runner_up"], ppm=e["ppm"], **more)
+                M = ImpliedClock(clocks=clocks)
+                e = M.locate(clip, R)
+                more = M.day_evidence(clip, R, e) if full else {}
+                add("Ours", tag, d, e["time"], e["evidence"], e["runner_up"], ppm=e["ppm"], probability=e["probability"], day_mean=e["day"], **more)
     return rows
 
 
@@ -215,23 +213,24 @@ def main():
     a.add_argument("--log", required=True)
     a.add_argument("--settings")
     a.add_argument("--full", action="store_true", help="also wrong and rival days")
-    a.add_argument("--only", choices=["all", "new", "ours"], default="all", help="recompute one group (new: all methods of estimators.py) and keep the other rows of the saved file")
+    a.add_argument("--only", choices=["all", "ours", "changed"], default="all", help="recompute one group (changed: methods with a new setting) and keep the other rows of the saved file")
     a.add_argument("--jobs", type=int, default=os.cpu_count())
     a = a.parse_args()
     picks = json.load(open(a.settings or f"{a.work}/settings.json"))
-    if a.only == "new":
-        picks = {s: [x for x in v if C.is_new(x)] for s, v in picks.items()}
+    name = os.path.basename(a.log)[:4] if a.log.endswith("01.zip") else "US"
+    path = f"{a.work}/grid_{name}{'_full' if a.full else ''}.csv.gz"
+    if a.only == "changed":
+        picks = C.changed(path, picks)
     w = C.Work(a.work)
     todo = [(a.work, a.log, picks, i, a.full, a.only) for d in w.split["test"] for i in w.recordings(d)]
     with Pool(a.jobs) as pool:
         D = pd.DataFrame(itertools.chain.from_iterable(pool.imap(job, todo, chunksize=1)))
-    name = os.path.basename(a.log)[:4] if a.log.endswith("01.zip") else "US"
-    path = f"{a.work}/grid_{name}{'_full' if a.full else ''}.csv.gz"
-    if a.only != "all":
+    if a.only == "changed":
+        D = C.replace(path, D, picks)
+    elif a.only != "all":
         old = pd.read_csv(path)
         old["period"] = old.period.astype(str).str.lower()
-        gone = old.method.str.startswith("Ours") if a.only == "ours" else (old.method.map(C.is_new) | old.method.str.startswith(("MUSIC", "Matrix pencil 2024")))
-        D = pd.concat([old[~gone], D], ignore_index=True)
+        D = pd.concat([old[~old.method.str.startswith("Ours")], D], ignore_index=True)
     D.to_csv(path, index=False)
     t = D[D.period == "true"].assign(ok=lambda x: 100. * (x.error.abs() <= C.TOL), method=lambda x: x.method.map(C.base))
     print(t.pivot_table(index="method", columns="seconds", values="ok").round(1).to_string())

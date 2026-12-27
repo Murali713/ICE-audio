@@ -15,7 +15,8 @@ import pandas as pd
 from scipy.stats import friedmanchisquare, gaussian_kde, rankdata, studentized_range, wilcoxon
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from report import decisions, load, paired, rates, times, wilson  # noqa: E402
+from implied_clock import ImpliedClock  # noqa: E402
+from report import best_statistic, cllr, decisions, load, logistic, paired, rates, times, wilson  # noqa: E402
 
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif", "Times New Roman", "STIXGeneral"], "mathtext.fontset": "stix",
                      "font.size": 10.2, "font.weight": "bold", "axes.labelweight": "bold", "axes.titleweight": "bold", "axes.titlesize": 10.8, "axes.titlelocation": "left",
@@ -43,7 +44,7 @@ METHODS = {
 RECENT = [m for m, v in METHODS.items() if v[3] == "recent"]
 CLASSIC = [m for m, v in METHODS.items() if v[3] == "classical"]
 COL = dict(zip(METHODS, ["#1D4E9E", "#0F766E", "#6D28D9", "#B45309", "#0E7490", "#4D7C0F", "#9D174D", "#7C2D12", "#4338CA", "#047857", "#A16207", "#BE185D", "#6B7280", "#4B5563", "#374151"]))
-SETS = {"China": "test", "US West": "grid_US_full", "France": "grid_FR01_full", "Russia": "grid_RU01_full", "Sweden": "grid_SE01"}
+SETS = {"China": "test", "US West": "grid_US", "France": "grid_FR01", "Russia": "grid_RU01", "Sweden": "grid_SE01"}
 
 
 def tick(a, x, y, t="best"):
@@ -111,45 +112,6 @@ def comparison(D, out):
     fig.savefig(out)
     plt.close(fig)
     return dict(cd=cd, chi=chi.statistic, p=chi.pvalue, ranks=dict(zip(order, mean)), recordings=n, day_wins=int((G > 0).sum()), day_ties=int((G == 0).sum()), day_cells=G.size)
-
-
-def cd_diagram(mean, cd, n, out):
-    """Critical-difference diagram: average ranks on a line, methods that do not differ joined by a bar."""
-    names, r = zip(*sorted(mean.items(), key=lambda q: q[1]))
-    k, half = len(r), (len(r) + 1) // 2
-    top = int(np.ceil(max(r)))
-    fig, a = plt.subplots(figsize=(7.16, 3.3), layout="constrained")
-    a.set(xlim=(-3.2, top + 4.2), ylim=(-half - 2.2, 2.2))
-    a.axis("off")
-    a.plot([1, top], [0, 0], "k", lw=1.2)
-    for x in range(1, top + 1):
-        a.plot([x, x], [0, .28], "k", lw=1)
-        a.text(x, .42, str(x), ha="center", va="bottom", fontsize=10.2)
-    a.plot([1, 1 + cd], [1.75, 1.75], "k", lw=1.2)
-    for x in (1, 1 + cd):
-        a.plot([x, x], [1.55, 1.95], "k", lw=1.2)
-    a.text(1 + cd + .2, 1.75, f"CD = {cd:.2f}", va="center", fontsize=10.2)
-    a.text(top, 1.75, f"mean rank, {n} recordings", va="center", ha="right", fontsize=10.2)
-    groups, last = [], -1
-    for i in range(k):
-        j = max(q for q in range(k) if r[q] - r[i] <= cd)
-        if j > max(i, last):
-            groups.append((i, j))
-            last = j
-    for q, (i, j) in enumerate(groups):
-        a.plot([r[i] - .06, r[j] + .06], [-.35 - .32 * q] * 2, color=RED, lw=2.4, solid_capstyle="round")
-    y0 = -.35 - .32 * len(groups) - .35
-    for i, (m, x) in enumerate(zip(names, r)):
-        left = i < half
-        y = y0 - (i if left else k - 1 - i) * .92
-        end = .4 if left else top + .6
-        c = GREEN if m == "Ours" else "k"
-        a.plot([x, x, end], [0, y, y], color=c, lw=.9 if m != "Ours" else 1.6)
-        t = "Proposed" if m == "Ours" else METHODS[m][1]
-        a.text(end + (-.12 if left else .12), y, f"{t}  {x:.1f}" if left else f"{x:.1f}  {t}", ha="right" if left else "left", va="center", color=c, fontsize=10.2)
-    a.set_ylim(y0 - half * .92, 2.2)
-    fig.savefig(out)
-    plt.close(fig)
 
 
 BLUE, AMBER, SLATE = "#1D4E9E", "#D97706", "#475569"
@@ -254,35 +216,37 @@ def simulation(S, out):
 
 
 def match_plane(D, out):
-    """Top: the decision plane of the proposed score. Bottom: accepted true against accepted false matches."""
-    q = decisions(D["China"])
+    """Top: the two parts of the likelihood ratio for every claim. Bottom: accepted true against accepted false matches."""
+    q, dev = decisions(D["China"]), decisions(D["dev"])
     lens = (30, 60, 120)
-    dev = decisions(D["dev"])
     theta = {s: rates(dev[(dev.name == "Ours") & (dev.seconds == s)], "clock", far=.01)["threshold"] for s in lens}
     fig, ax = plt.subplots(2, 3, figsize=(7.16, 6.4), layout="constrained")
     for i, s in enumerate(lens):
         a, z = ax[0, i], q[(q.seconds == s) & (q.name == "Ours")]
-        x, y = np.clip((z.free - z.steady).fillna(0), 0, None) + 20, np.maximum(z.lead + 10, 1.0)
-        X, Y = (18, 2e4), (.8, 1.5e4)
-        g = np.array(X)
-        a.fill_between(g, theta[s] * g, Y[1], color="#DCFCE7", lw=0, zorder=0)
-        a.plot(g, theta[s] * g, color=GREEN, lw=1.6, zorder=6)
+        lim = (-1500, 4000)
+        x, y = (np.clip(z[c].values.astype(float), *lim) for c in ("implied", "rivals"))
+        g = theta[s] + np.r_[np.geomspace(1e-3, 30, 200), 1e4]
+        edge = -np.log(-np.expm1(theta[s] - g)) + theta[s]                 # -ln(exp(-x) + exp(-y)) = theta
+        a.fill_between(g, edge, lim[1], color="#DCFCE7", lw=0, zorder=0)
+        a.plot(g, edge, color=GREEN, lw=1.6, zorder=6)
         w, r = z.y.values == 0, z.right.values.astype(bool)
         a.plot(x[w], y[w], "o", ms=2.6, color=SLATE, alpha=.35, mew=0, zorder=2, label="Wrong day")
         a.plot(x[~w & ~r], y[~w & ~r], "D", ms=3.4, mfc="w", mec=AMBER, mew=1, zorder=5, label="True day, wrong time")
         a.plot(x[~w & r], y[~w & r], "o", ms=4, color=RED, mec="w", mew=.4, zorder=4, label="True day, correct time")
-        a.set(xscale="log", yscale="log", xlim=X, ylim=Y)
-        a.set_xticks([20, 100, 1000, 1e4], ["20", "100", "1k", "10k"])
-        a.set_yticks([1, 10, 100, 1000, 1e4], ["≤1", "10", "100", "1k", "10k"])
+        for set_scale, set_lim, set_ticks in ((a.set_xscale, a.set_xlim, a.set_xticks), (a.set_yscale, a.set_ylim, a.set_yticks)):
+            set_scale("symlog", linthresh=10, linscale=1.1)
+            set_lim(-400 if set_scale == a.set_xscale else -1500, 60 if set_scale == a.set_xscale else 4000)
+            t = [-100, -10, 0, 10] if set_scale == a.set_xscale else [-1000, -100, -10, 0, 10, 100, 1000]
+            set_ticks(t, [str(v).replace("-", "−").replace("000", "k") if abs(v) >= 1000 else str(v).replace("-", "−") for v in t])
         a.minorticks_off()
         a.set_title(f"({'abc'[i]}) Decision, {s} s")
-        a.text(.53, .98, "accept", transform=a.transAxes, color=GREEN, fontsize=10.2, va="top")
-        a.text(.96, .13, "reject", transform=a.transAxes, color=SLATE, fontsize=10.2, ha="right", bbox=dict(fc="w", ec="none", pad=.6, alpha=.8), zorder=7)
+        a.text(.97, .97, "accept", transform=a.transAxes, color=GREEN, fontsize=10.2, va="top", ha="right")
+        a.text(.04, .04, "reject", transform=a.transAxes, color=SLATE, fontsize=10.2)
         b, z = ax[1, i], q[q.seconds == s]
         f, C = np.geomspace(.1, 100, 121), {}
         for m in ["Ours", *[m for m in METHODS if m in set(z.name)]]:
             h = z[z.name == m]
-            st = "clock" if m == "Ours" else max(("raw", "margin", "lead", "ratio"), key=lambda x: rates(h, x)["auc"])
+            st = "clock" if m == "Ours" else best_statistic(dev[(dev.name == m) & (dev.seconds == s)])
             v = h[st].replace([np.inf, -np.inf], np.nan).fillna(-1e30).values
             yy, ok = h.y.values == 1, h.right.values.astype(bool)
             t = np.sort(v[~yy])[::-1]
@@ -309,9 +273,9 @@ def match_plane(D, out):
         if i:
             a.set_yticklabels([])
             b.set_yticklabels([])
-    ax[0, 0].set_ylabel(r"Lead $\Lambda$ + 10 (nats)")
+    ax[0, 0].set_ylabel("Against rival days (nats)")
     ax[1, 0].set_ylabel("True matches accepted (%)")
-    ax[0, 1].set_xlabel(r"Free-clock gain $\Gamma$ + 20 (nats)")
+    ax[0, 1].set_xlabel("Against a varying implied clock (nats)")
     ax[1, 1].set_xlabel("False matches accepted (%)")
     h, l = ax[0, 0].get_legend_handles_labels()
     k, j = ax[1, 0].get_legend_handles_labels()
@@ -360,27 +324,6 @@ def compressed(D, work, out):
     return P, A
 
 
-def ablation(T, out):
-    T = T[(T.set == "test") & (T.variant != "Full method")]
-    P = T.pivot(index="variant", columns="seconds", values="loss")
-    P = P.loc[P.mean(axis=1).sort_values(ascending=False).index]
-    lo, hi = (T.pivot(index="variant", columns="seconds", values=c).loc[P.index] for c in ("low", "high"))
-    fig, ax = plt.subplots(1, 3, figsize=(7.16, 3.3), sharey=True, layout="constrained")
-    for a, s in zip(ax, (30, 60, 120)):
-        v = P[s].values
-        sure = lo[s].values > 0
-        a.barh(range(len(P)), v, color=[RED if k else "#E9A8A3" for k in sure], ec="k", lw=.5, height=.68)
-        a.errorbar(v, range(len(P)), xerr=[v - lo[s], hi[s] - v], fmt="none", ecolor="k", lw=.7, capsize=1.5)
-        a.axvline(0, color="k", lw=.7)
-        a.set_yticks(range(len(P)), P.index)
-        a.set_ylim(len(P) - .5, -.5)
-        a.set_xticks([0, 25, 50, 75])
-        a.set_title(f"({'abc'[(30, 60, 120).index(s)]}) {s} s clips")
-    ax[1].set_xlabel("Loss of correct clips after the change (points)")
-    fig.savefig(out)
-    plt.close(fig)
-
-
 def ridge(a, v, y, c, height=.82):
     """Density of log10(v) on a baseline at y, with the median as a tick and its value kept for the label."""
     v = np.log10(v[v > 0])
@@ -405,7 +348,7 @@ def wrong_clock(csv, D, out):
         a, b = ax[0, i], ax[1, i]
         q = R[R.seconds == s]
         med = [ridge(a, q[q.grid == g].poly_ppm.values, 5 - k, BLUE) for k, g in enumerate(names)]
-        rec = ridge(a, ok[ok.seconds == s].wander.values, 0, RED)
+        rec = ridge(a, ok[ok.seconds == s].wobble.values, 0, RED)
         low = min(med)
         a.annotate("", (low, .5), (rec, .5), arrowprops=dict(arrowstyle="<->", color="k", lw=1.1, shrinkA=0, shrinkB=0), zorder=7)
         a.text(np.sqrt(low * rec) * 1.25, .56, rf"$\times${low / rec:.0f}", ha="center", va="bottom", fontsize=10.2, zorder=8, bbox=dict(fc="w", ec="none", pad=.6, alpha=.85))
@@ -500,8 +443,8 @@ def sensitivity(csv, out):
     """Settings of our method changed one at a time, development days."""
     T = pd.read_csv(csv)
     base = T[T.setting == "base"].iloc[0]
-    lab = {"block": ("(a) Block (s)", 3.0), "top": ("(b) Highest harmonic", 30), "pool": ("(c) Noise pooling", .5), "clock_sd": ("(d) Clock prior (ppm)", 4.0)}
-    fig, ax = plt.subplots(2, 2, figsize=(7.16, 4.3), sharey=True, layout="constrained")
+    lab = {"block": ("(a) Block (s)", 3.0), "top": ("(b) Highest harmonic", 30), "pool": ("(c) Noise pooling", .5), "clock_sd": ("(d) Clock prior (ppm)", 4.0), "dof": ("(e) Samples per point", .5)}
+    fig, ax = plt.subplots(2, 3, figsize=(7.16, 4.6), sharey=True, layout="constrained")
     for a, (k, (t, v0)) in zip(ax.flat, lab.items()):
         g = pd.concat([T[T.setting == k], pd.DataFrame([{**base, "setting": k, "value": v0}])]).sort_values("value")
         for s, c in (("30", "#1D4E9E"), ("60", RED)):
@@ -512,7 +455,9 @@ def sensitivity(csv, out):
         a.set_title(t)
     for a in ax[:, 0]:
         a.set_ylabel("Correct (%)")
-    ax[0, 0].legend(loc="lower right", borderpad=.3)
+    h, l = ax[0, 0].get_legend_handles_labels()
+    ax[1, 2].set_axis_off()
+    ax[1, 2].legend(h + [plt.Line2D([], [], ls="none", marker="o", mfc="none", mec="k", ms=8, mew=1.1)], [f"{x} clips" for x in l] + ["Selected value"], loc="center", labelspacing=1, borderpad=1)
     fig.savefig(out)
     plt.close(fig)
 
@@ -556,7 +501,11 @@ def tables(D, S, out):
     h = holm([q[1] for q in raw])
     info = {q[0]: (*q[2:], hh) for q, hh in zip(raw, h)}
     _, line = body(P, M, [30, 60, 120])
-    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} & {R['Ours'].mean():.1f} & {K['Ours']:.1f} & -- & -- & -- \\", r"\midrule"]
+    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} & {R['Ours'].mean():.1f} & {K['Ours']:.1f} & -- & -- & -- \\"]
+    if "Ours, unknown recorder" in P.index:
+        u = P.loc["Ours, unknown recorder", [30, 60, 120]]
+        rows.append(r"\quad unknown recorder & " + " & ".join(f"{v:.1f}" for v in [*u, u.mean()]) + r" & -- & -- & -- & -- \\")
+    rows.append(r"\midrule")
     for title, L in (("Methods of 2022--2026", RECENT), ("Classical reference", CLASSIC)):
         rows.append(rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
         for m in [m for m in L if m in M]:
@@ -582,30 +531,24 @@ def tables(D, S, out):
     rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} \\", r"\midrule"] + [rf"{METHODS[m][0]}~\cite{{{METHODS[m][2]}}} & {line(m)} \\" for m in MS]
     table(rows, f"{out}/tab_simulation.tex")
     acc = {}
-    for g in ("China", "US West", "France", "Russia"):
-        dv, q = decisions(D["dev"]), decisions(D[g])
-        for m in ["Ours", *M]:
-            for s in (60, 120):
-                st = "clock" if m == "Ours" else max(("raw", "margin", "lead", "ratio"), key=lambda x: rates(dv[(dv.name == m) & (dv.seconds == s)], x)["auc"])
-                t = q[(q.name == m) & (q.seconds == s)]
-                for far in (.05, .01):
-                    acc.setdefault((g, s, far), {})[m] = rates(t, st, far=far)["accept"]
+    dv, q = decisions(D["dev"]), decisions(D["China"])
+    for m in ["Ours", *M]:
+        for s in (30, 60, 120):
+            v, t = (x[(x.name == m) & (x.seconds == s)] for x in (dv, q))
+            st = "clock" if m == "Ours" else best_statistic(v)
+            for far, k in ((.01, "accept_1pct"), (.05, "accept_5pct")):
+                acc.setdefault((s, k), {})[m] = rates(t, st, far=far)["accept"]
+            acc.setdefault((s, "cllr"), {})[m] = cllr(ImpliedClock.calibrate(t["clock"].values) if m == "Ours" else logistic(v[st], v.y)(t[st]), t.y)
     A = pd.DataFrame(acc)
-    A.to_csv(f"{out}/match_all.csv")
-    cols = [(g, s, .01) for g in ("China", "US West", "France", "Russia") for s in (60, 120)]
-    _, line = body(A, M, cols)
-    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} \\", r"\midrule"]
-    for title, L in (("Methods of 2022--2026", RECENT), ("Classical reference", CLASSIC)):
-        rows.append(rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
-        rows += [rf"{cite(m)} & {line(m)} \\" for m in L if m in M]
-    table(rows, f"{out}/tab_match.tex")
+    A.columns = [f"{k}_{s}" for s, k in A.columns]
+    A.rename_axis("method").to_csv(f"{out}/match_china.csv")
     return info, B, A
 
 
 def settings_table(path_in, out, seconds=("30", "60", "120"), methods=None):
     """The form, window and matching rule that the development days chose for every compared method."""
     S = json.load(open(path_in))
-    rule = {"MSE": "E", "offset-free MSE": "E0", "CC": "C", "masked 2025": "M", "dynamic 2014": "D"}
+    rule = {"MSE": "E", "offset-free MSE": "E0", "CC": "C", "masked 2025": "M", "dynamic 2014": "D", "bitwise 2017": "B"}
     form = {"filter 1600": "2 s filter", "filter 4000": "5 s filter", "their band": "narrow", "wide band": "wide", "narrow band": "narrow", "their box": r"$\pm0.25$ Hz", "0.1 Hz box": r"$\pm0.1$ Hz",
             "their order": "auto order", "order 4": "order 4", "their order, no wavelet": "auto order, no wavelet", "order 4, no wavelet": "order 4, no wavelet",
             "no filter": "no filter", "second harmonic": "2nd harm."}
@@ -645,7 +588,7 @@ def ablation_table(T, M, path):
     rows.insert(1, r"\midrule")
     rows += [r"\midrule", r"\multicolumn{4}{@{}l}{\textit{Decision, 1\% false matches}} \\"]
     for g, n in (("Wuhan, test", "China"), ("US West", "US West"), ("France, German reference", "France / Germany"), ("Russia", "Russia")):
-        for s, l in (("Full score", "full score"), ("Lead only", "lead alone")):
+        for s, l in (("Full ratio", "full ratio"), ("Rival days only", "rival days only"), ("Implied clock only", "implied clock only")):
             q = M[(M.grid == g) & (M.score == s)].set_index("seconds").accepted_at_1pct
             rows.append(f"{n}, {l} & " + " & ".join(f"{q[x]:.1f}" for x in (30, 60, 120)) + r" \\")
     table(rows, path)
@@ -665,7 +608,6 @@ def main():
     f = f"{a.out}/figures/"
     q = comparison(D, f + "comparison.png")
     print("comparison:", q)
-    cd_diagram(q["ranks"], q["cd"], q["recordings"], f + "ranks.png")
     grids(D, f + "grids.png")
     print(simulation(S, f + "simulation.png").round(0).to_string())
     match_plane(D, f + "match.png")
@@ -673,7 +615,6 @@ def main():
         wrong_clock(a.wrong, D, f + "wrong_clock.png")
     if os.path.exists(a.ablation):
         T = pd.read_csv(a.ablation)
-        ablation(T, f + "ablation.png")
         ablation_table(T, pd.read_csv(a.ablation.replace("_time", "_match")), f"{a.out}/tab_ablation.tex")
     analysis(f + "analysis.png")
     if os.path.exists(f"{a.work}/loss_check.csv.gz"):

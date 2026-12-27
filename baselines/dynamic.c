@@ -17,3 +17,13 @@ void dynamic_match(const float *q, int m, const float *r, long n, float cut, flo
     out[s] = -z / m;
   }
 }
+
+/* Share of samples closer than `near` to the reference for every start time, and the sum of the distances (cut at 0.1) for ties. */
+void bitwise_match(const double *q, const unsigned char *use, int m, const double *r, long L, double near, double *share, double *distance) {
+  for (long s = 0; s < L; s++) share[s] = distance[s] = 0;
+  for (int i = 0; i < m; i++) {
+    if (!use[i]) continue;
+    const double *p = r + i, x = q[i];
+    for (long s = 0; s < L; s++) { double d = p[s] - x; d = d < 0 ? -d : d; share[s] += d < near; distance[s] += d < 0.1 ? d : 0.1; }
+  }
+}

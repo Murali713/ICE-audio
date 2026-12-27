@@ -5,13 +5,16 @@
 import json
 import sys
 
+import numpy as np
 import pandas as pd
 
 from compare import base, pick
+from implied_clock.method import CALIBRATION
+from report import decisions, fit_calibration, load
 
 R, bad = "saved_run/", 0
 CLIP = ["recording", "day", "period", "against", "seconds", "clip"]
-SETS = ["dev", "test", "grid_US_full", "grid_FR01_full", "grid_RU01_full", "grid_SE01", *(f"audio_{c}" for c in ("mp3", "aac", "opus16", "phone", "gsm"))]
+SETS = ["dev", "test", "grid_US", "grid_FR01", "grid_RU01", "grid_SE01", *(f"audio_{c}" for c in ("mp3", "aac", "opus16", "phone", "gsm"))]
 
 
 def say(text, ok):
@@ -48,16 +51,21 @@ for name in SETS:
     if name != "dev":
         used = {(str(s), m) for s, m in zip(d.seconds, d.method) if not m.startswith("Ours")}
         say(f"{name}: every compared method runs with its frozen setting", used <= {(s, m) for s in frozen for m in frozen[s]})
+dev = decisions(load(R + "dev.csv.gz"))
+say("China: the calibration of our likelihood ratio follows from the development days", np.allclose(fit_calibration(dev[dev.name == "Ours"]), CALIBRATION, rtol=.03, atol=.006))
 sim = pd.read_csv(R + "simulation.csv.gz")
 say("simulation: every method has one result for the same trials",
     all(sim.groupby(["seconds", "level_db"]).apply(lambda g: g.groupby("method").size().nunique() == 1 and not g.duplicated(["trial", "method"]).any(), include_groups=False)))
+
+used = {(str(s), m) for s, m in zip(sim.seconds, sim.setting) if isinstance(m, str) and m}
+say("simulation: every compared method runs with its frozen setting", used <= {(s, m) for s in frozen for m in frozen[s]})
 
 H = R + "homes/"
 frozen, tune = json.load(open(H + "settings.json")), pd.read_csv(H + "tune_dev.csv.gz")
 say("homes: the tuning used homes 1 to 3 only", set(tune.recorder) <= set(range(1, 7)))
 again = pick(tune)
 say("homes: the settings of the compared methods are the best ones on homes 1 to 3", all(set(frozen[s]) == set(again[s]) for s in frozen))
-for which in ("test", "test2"):
+for which in ("test", "test2", "test3"):
     p, o = pd.read_csv(f"{H}published_{which}.csv.gz"), pd.read_csv(f"{H}ours_{which}.csv.gz")
     key = [c for c in ("recorder", "day", "hour", "seconds", "clip") if c in p and c in o]
     clips = set(map(tuple, o[key].values))
@@ -67,6 +75,11 @@ for which in ("test", "test2"):
         for _, g in p.assign(b=p.method.map(base)).groupby("b")))
     say(f"homes, {which}: every compared method runs with its frozen setting", {(str(s), m) for s, m in zip(p.seconds, p.method)} <= {(s, m) for s in frozen for m in frozen[s]})
 say("homes: the known clocks come from the recorders of homes 1 to 3", set(json.load(open(H + "clocks.json"))) <= set("123456"))
-second = {r[-6:] for r in json.load(open(H + "test2.json"))}
-say("homes: no recording of the second test was used in the first test (06:30 and 07:00)", not second & {"063000", "070000"})
+p, o = pd.read_csv(f"{H}published_test3_decide.csv.gz"), pd.read_csv(f"{H}ours_test3_decide.csv.gz")
+key = ["recorder", "day", "hour", "seconds", "clip", "period", "against"]
+claims = set(map(tuple, o[key].values))
+say("homes, test C: every method decides on the same claims with the same rival days", all(set(map(tuple, g[key].values)) == claims and len(g) == len(claims) for _, g in p.assign(b=p.method.map(base)).groupby("b")))
+B, C = (json.load(open(f"{H}{t}.json")) for t in ("test2", "test3"))
+say("homes: tests A, B and C share no recording", not {r[-6:] for r in B + C} & {"063000", "070000"} and not set(B) & set(C))
+say("homes: test C holds daytime recordings only (9:00 to 21:00)", all(90000 <= int(r[-6:]) <= 210000 for r in C))
 sys.exit(bool(bad))

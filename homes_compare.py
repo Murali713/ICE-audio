@@ -13,13 +13,13 @@ import pandas as pd
 
 import compare as C
 from baselines import awhr, estimators
-from baselines.matchers import match, reference_track
+from baselines.matchers import RULES, match, reference_track
 from implied_clock import Clip, ImpliedClock, Reference
-from implied_clock.signals import BEATS
 
 FB, TOL, PER = 4, 3, 4
 LENGTHS = (30, 60, 120, 300)
 DAYS = [f"202311{d}" for d in range(16, 23)]
+OTHER = [f"202311{d:02d}" for d in range(6, 16)]          # ten days before the recordings, for the decision: two wrong and eight rival days
 DEV, TEST = range(1, 7), range(7, 15)
 C.WINDOWS = (8, 16, 32, 64)            # 64 s added: faint hum favours long windows
 estimators.NAMES = sorted({n for w in C.WINDOWS for n in estimators.published(np.ones((30, 280), complex), w, "names")})
@@ -44,9 +44,10 @@ def nominal(r, h=None):
 
 
 def recordings(which, homes):
-    """(recorder, day, hour) of a set. test2: second and last recording of each day of the test recorders."""
-    if which == "test2":
-        return [(int(k[:2]), k[3:11], k[12:18]) for k in json.load(open(f"{homes}/test2.json"))]
+    """(recorder, day, hour) of a set. test2: second and last recording of each day of the test recorders. test3: two random daytime
+    recordings of each day."""
+    if which in ("test2", "test3"):
+        return [(int(k[:2]), k[3:11], k[12:18]) for k in json.load(open(f"{homes}/{which}.json"))]
     return [(r, d, hour(r)) for d in DAYS for r in (DEV if which == "dev" else TEST)]
 
 
@@ -69,49 +70,56 @@ def clips(ok, sec, r, d, tune=False, h=None):
 
 
 def job(a):
-    work, homes, r, d, h, step, picks, clocks = a
+    work, homes, r, d, h, step, picks, clocks, decide = a
     if step in ("tune", "published") and not hasattr(C, "NET"):
         from baselines.deepenf import DeepENF
         C.NET = DeepENF(f"{homes}/deepenf.pt")                           # retrained with the development homes, see train()
         set_limits(homes)
     q = source(homes, r, d, h)
     z, ok = q["z"], q["ok"]
-    b = q["b"] if "b" in q.files else None
     a8 = awhr.to_800(q["a800"], 800) if step in ("tune", "published") else None         # same 60-390 Hz band-pass as in the first dataset
-    p = np.load(f"{homes}/day_{d}.npy")
+    days = [("true", d)] + ([("wrong", x) for x in OTHER[:2]] + [("rival", x) for x in OTHER[2:]] if decide else [])
+    phase = {x: np.load(f"{homes}/day_{x}.npy") for _, x in days}
     begin = nominal(r, h) + json.load(open(f"{homes}/true_start.json"))[key(r, d, h)]
-    R, tr, rows, MODEL = Reference(p), {}, [], None
+    refs, tr, rows = {x: Reference(p) for x, p in phase.items()}, {}, []
 
-    def track(w):
-        if w not in tr:
-            tr[w] = reference_track(p, w)
-        return tr[w]
+    def track(x, w):
+        if (x, w) not in tr:
+            tr[x, w] = reference_track(phase[x], w)
+        return tr[x, w]
 
-    for sec in LENGTHS:
-        for n_, k in enumerate(clips(ok, sec, r, d, step == "tune", None if h == hour(r) else h)):
-            m, t = sec * FB, begin + k / FB
-            if step in ("ours", "unknown", "beats"):
+    def add(tag, x, sec, n, name, j, t, s, s2, **more):
+        rows.append(dict(recorder=r, day=d, hour=h, seconds=sec, clip=n, period=tag, against=x, method=name, error=j - t if tag == "true" else np.nan, score=s, runner_up=s2, **more))
+
+    fewer, h_ = step == "tune" or decide, None if h == hour(r) else h
+    cuts = [(sec, n, k) for sec in LENGTHS if not decide or sec in (60, 120) for n, k in enumerate(clips(ok, sec, r, d, fewer, h_))]     # decision: 60 and 120 s
+    if step in ("ours", "unknown"):
+        name = {"ours": "Ours", "unknown": "Ours, unknown recorder"}[step]
+        M = ImpliedClock(clocks=None if step == "unknown" else clocks)
+        for tag, x in days:
+            for sec, n, k in cuts:
                 if step == "unknown" and sec > 120:                      # slow: 240 ppm x 24 h
                     continue
-                name, M = {"ours": ("Ours (tones)", MODEL), "unknown": ("Ours, unknown recorder", MODEL), "beats": ("Ours", MODEL)}[step]
-                if M is None:
-                    M = MODEL = ImpliedClock(clocks=None if step == "unknown" else clocks)
-                extra = (b[:, :, k:k + m].reshape(-1, m), np.tile(BEATS, len(b))) if step == "beats" and b is not None else ()
-                e = M.locate(Clip(z[:, k:k + m], *extra), R)
-                rows.append((r, d, h, sec, n_, name, e["time"] - t, e["ppm"], e["evidence"] - e["runner_up"]))
+                clip = Clip(z[:, k:k + sec * FB])
+                e = M.locate(clip, refs[x])
+                more = M.day_evidence(clip, refs[x], e) if decide else {}
+                add(tag, x, sec, n, name, e["time"], begin + k / FB, e["evidence"], e["runner_up"], ppm=e["ppm"], probability=e["probability"], day_mean=e["day"], **more)
+        return rows
+    for sec, n_, k in cuts:
+        m, t = sec * FB, begin + k / FB
+        want = None
+        if picks:
+            want = {}
+            for y in picks[str(sec)]:
+                n, mm, w = y.split(" | ")
+                want.setdefault((n, int(w)), []).append(mm)
+        for n, w, f, c, okk in C.tracks(z[:, k:k + m], a8[k * 200:(k + m) * 200], sec, want):
+            if want is not None and (n, w) not in want:
                 continue
-            want = None
-            if picks:
-                want = {}
-                for x in picks[str(sec)]:
-                    n, mm, w = x.split(" | ")
-                    want.setdefault((n, int(w)), []).append(mm)
-            for n, w, f, c, okk in C.tracks(z[:, k:k + m], a8[k * 200:(k + m) * 200], sec, want):
-                if want is not None and (n, w) not in want:
-                    continue
-                o = match(f, c, track(w), okk, clocks if n.startswith("Strengthened") else None, want and want[(n, w)], lambda v: track(v))
-                for mm in (want[(n, w)] if want else (["MSE", "offset-free MSE", "CC"] if o is None else o)):
-                    rows.append((r, d, h, sec, n_, f"{n} | {mm} | {w}", np.nan if o is None else int(o[mm].argmax()) - t, 0.0, 0.0))
+            for tag, x in days:
+                o = match(f, c, track(x, w), okk, clocks if n.startswith("Strengthened") else None, want and want[(n, w)], lambda v: track(x, v))
+                for mm in (want[(n, w)] if want else RULES if o is None else o):
+                    add(tag, x, sec, n_, f"{n} | {mm} | {w}", *((np.nan, t, -1e30, -1e30) if o is None else (lambda y: (y[0], t, y[1], y[2]))(C.best(o[mm]))))
     return rows
 
 
@@ -136,27 +144,35 @@ def train(work, homes):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("step", choices=["ours", "beats", "unknown", "deepenf", "tune", "published"])
-    p.add_argument("--set", choices=["dev", "test", "test2"], default="dev")
+    p.add_argument("step", choices=["ours", "unknown", "deepenf", "tune", "published"])
+    p.add_argument("--set", choices=["dev", "test", "test2", "test3"], default="dev")
     p.add_argument("--work", default="work")
     p.add_argument("--homes", required=True)
+    p.add_argument("--decide", action="store_true", help="also ten other days of the log, for the decision on a claimed day (60 and 120 s)")
+    p.add_argument("--changed", action="store_true", help="published: recompute the methods with a new setting only and keep the other rows of the saved file")
     p.add_argument("--jobs", type=int, default=2)
     a = p.parse_args()
     if a.step == "deepenf":
         return train(a.work, a.homes)
     clk = json.load(open(f"{a.homes}/clocks.json"))                     # ppm of development recorders
     picks = json.load(open(f"{a.homes}/settings.json")) if a.step == "published" else None
+    path = f"{a.homes}/{a.step}_{a.set}{'_decide' if a.decide else ''}.csv.gz"
+    if a.changed:
+        picks = C.changed(path, picks)
+        print({k: v for k, v in picks.items() if v}, flush=True)
     todo = []
     for r, d, h in recordings(a.set, a.homes):
         home = (r - 1) // 2                                              # development recorders never see their own home's clocks
-        todo.append((a.work, a.homes, r, d, h, a.step, picks, [v for k, v in clk.items() if (int(k) - 1) // 2 != home]))
+        todo.append((a.work, a.homes, r, d, h, a.step, picks, [v for k, v in clk.items() if (int(k) - 1) // 2 != home], a.decide))
     out, t = [], time.time()
     with Pool(a.jobs) as pool:
         for i, x in enumerate(pool.imap(job, todo)):
             out += x
             print(i + 1, len(todo), round(time.time() - t), flush=True)
-    D = pd.DataFrame(out, columns="recorder day hour seconds clip method error ppm lead".split())
-    D.to_csv(f"{a.homes}/{a.step}_{a.set}.csv.gz", index=False)
+    D = pd.DataFrame(out)
+    if a.changed:
+        D = C.replace(path, D, picks)
+    D.to_csv(f"{a.homes}/{a.step}_{a.set}{'_decide' if a.decide else ''}.csv.gz", index=False)
     if a.step == "tune":
         D = D.assign(ok=D.error.abs() <= TOL, base=D.method.map(C.base))
         s = {str(sec): (lambda m: m.loc[m.groupby("base", sort=False).ok.idxmax()].method.tolist())(

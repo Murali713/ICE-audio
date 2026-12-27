@@ -183,7 +183,8 @@ def pipeline(D, out):
     c, g = Canvas(7.16, 4.2, 1.3), drawings(D)
     R = D["R"]
     R = R[R["clip"] == D["clip"]]
-    true, rival, wrong = R[R.period == "true"].iloc[0], R[R.period == "rival"].score.values, R[R.period == "wrong"].iloc[0]
+    true = R[R.period == "true"].iloc[0]
+    D["rival"] = R[R.period == "rival"].same.values
     # inputs
     c.text(.68, 4.08, "Disputed clip", INK, 10.5)
     c.box(.08, 1.42, 1.2, 2.54, None, INK)
@@ -241,15 +242,19 @@ def pipeline(D, out):
         for m, col in ((.18, "#DCCBF3"), (.38, "#C3AEE8"), (.58, "#A78BDA"), (.78, "#8B6CC9")):
             a.fill_between(x, np.exp(-((x - m) / .1) ** 2), color=col, alpha=.8, lw=0)
 
-    c.box(4.22, 2.72, .8, .96, r"Clock $\delta$", PURPLE, lanes)
-    c.box(5.2, 2.72, .8, .96, r"Strength $\rho$", PURPLE, strengths)
-    c.arrow((5.02, ym), (5.2, ym), color=PURPLE)
-    c.arrow((6.0, ym), (6.2, ym), color=PURPLE)
-    c.box(6.2, 2.95, .74, .5, None, PURPLE)
-    c.text(6.57, ym, r"$\ln\,\overline{\prod L_h}$", PURPLE, 10.5)
+    def noises(a):
+        r = np.random.default_rng(3)
+        for q, (y, k) in enumerate(((.8, .05), (.5, .11), (.2, .2))):
+            a.plot(np.linspace(.04, .96, 60), y + k * r.normal(size=60).clip(-1.6, 1.6) * .6, color=("#8B6CC9", "#A78BDA", "#C3AEE8")[q], lw=.8)
+        a.set(xlim=(0, 1), ylim=(-.1, 1.05))
+
+    for x, t, d in ((4.22, r"Clock $\delta$", lanes), (5.18, r"Strength $\rho$", strengths), (6.14, r"Noise $v_h$", noises)):
+        c.box(x, 2.72, .8, .96, t, PURPLE, d)
+    c.arrow((5.02, ym), (5.18, ym), color=PURPLE)
+    c.arrow((5.98, ym), (6.14, ym), color=PURPLE)
     # M3
     c.group(5.3, .08, 1.78, 1.92, "Day search (M3)", RED)
-    c.arrow((6.57, 2.95), (6.57, 1.72), color=RED)
+    c.arrow((6.57, 2.72), (6.57, 1.72), color=RED)
     c.text(6.83, 2.2, "E(τ′)", RED, 10.5, fontstyle="italic")
     for k in (2, 1):
         c.ax.add_patch(FancyBboxPatch((5.46 + .07 * k, .28 + .07 * k), 1.34, 1.3, boxstyle="round,pad=0,rounding_size=.05", fc="#F3F4F6", ec=GREY, lw=.9, zorder=2 - .1 * k))
@@ -261,16 +266,19 @@ def pipeline(D, out):
     c.group(1.52, .08, 3.6, 1.92, "Decision (M4)", GREEN)
     yl = .98
 
-    def lead(a):
-        v = np.r_[true.score, rival] - rival.min() + 8
+    def rivals(a):
+        v = np.r_[true.same, D["rival"]]
+        v = v - v.min() + 6
         a.bar(range(9), v, color=[RED] + ["#B6BCC6"] * 8, width=.72)
         a.set_ylim(0, v.max() * 1.05)
 
-    def gain(a):
-        a.bar([0, 1], [true.free - true.steady, wrong.free - wrong.steady], color=[RED, "#9CA3AF"], width=.85)
-        a.set(xlim=(-.95, 1.95), ylim=(-.42 * max(true.free - true.steady, wrong.free - wrong.steady), None))
-        for x, t, col in ((-.3, "true", RED), (1.3, "false", GREY)):
-            a.text(x, -.5, t, ha="center", va="top", fontsize=10.2, color=col)
+    def widths(a):
+        x = np.linspace(-1, 1, 200)
+        a.fill_between(x, .42 * np.exp(-(x / .5) ** 2 / 2), color="#9FD8CF", lw=0)
+        a.fill_between(x, np.exp(-(x / .07) ** 2 / 2), color="#F2A7A7", lw=0)
+        a.text(-.12, .93, "clock", color=RED, fontsize=10.2, ha="right", va="center")
+        a.text(.36, .55, "grid", color=TEAL, fontsize=10.2, ha="left", va="center")
+        a.set(xlim=(-1, 1), ylim=(-.03, 1.1))
 
     def gauge(a):
         t = np.linspace(np.pi, 0, 61)
@@ -281,16 +289,16 @@ def pipeline(D, out):
         a.plot(0, 0, "o", color="k", ms=4)
         a.set(xlim=(-1.05, 1.05), ylim=(-.12, 1.05), aspect="equal")
 
-    c.box(4.24, .56, .76, .86, r"Lead $\Lambda$", RED, lead)
-    c.box(3.3, .56, .78, .86, "Free clock", PURPLE, g["clock"])
-    c.box(2.42, .56, .74, .86, r"Gain $\Gamma$", PURPLE, gain)
-    c.box(1.6, .56, .66, .86, r"Score $s$", GREEN, gauge)
+    c.box(4.18, .56, .82, .86, "Implied", PURPLE, g["clock"])
+    c.box(3.2, .56, .84, .86, "Variation", TEAL, widths)
+    c.box(2.4, .56, .66, .86, "Rivals", GREY, rivals)
+    c.box(1.6, .56, .66, .86, "ln LR", GREEN, gauge)
     c.arrow((5.46, yl), (5.0, yl), color=RED)
     c.text(5.2, yl + .13, r"$\hat\tau$", RED, 10.5)
-    c.arrow((4.24, yl), (4.08, yl), color=GREEN)
-    c.arrow((3.3, yl), (3.16, yl), color=GREEN)
-    c.arrow((2.42, yl), (2.26, yl), color=GREEN)
-    c.arrow((4.62, 1.42), (4.62, 1.68), (1.93, 1.68), (1.93, 1.42), color=RED)
+    c.arrow((4.18, yl), (4.04, yl), color=GREEN)
+    c.arrow((3.2, yl), (3.06, yl), color=GREEN)
+    c.arrow((2.4, yl), (2.26, yl), color=GREEN)
+    c.arrow((5.46, .42), (2.73, .42), (2.73, .56), color=GREY, ls=(0, (3, 2)), lw=.9)
     c.arrow((1.93, .56), (1.93, .36), color=GREEN)
     c.mark(1.72, .25, True, .055)
     c.text(1.93, .25, "yes", GREEN, 10.5)

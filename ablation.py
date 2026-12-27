@@ -12,6 +12,7 @@ from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
+from scipy.special import logsumexp
 
 from compare import LENGTHS, TOL, Work
 from implied_clock import Clip, ImpliedClock
@@ -34,6 +35,13 @@ class FlatNoise(ImpliedClock):
         return np.full_like(v, np.exp(np.log(v).mean()))
 
 
+class KnownNoise(ImpliedClock):
+    """The noise level measured next to each harmonic is taken as exact."""
+    def gain_table(self, x, s, energy, samples):
+        a = self.rho * np.asarray(s)[:, None]
+        return logsumexp((a / (1 + a))[:, None] * (x ** 2)[:, :, None] - np.log1p(a)[:, None], axis=2) - np.log(len(self.rho))
+
+
 class JumpingClock(ImpliedClock):
     """The central idea removed: the clock may start afresh in every block, so nothing asks for a steady clock."""
     def evidence(self, clip, ref):
@@ -53,16 +61,13 @@ class JumpingClock(ImpliedClock):
 
 
 VARIANTS = {
-    "Full method": lambda c: ImpliedClock(clocks=c),
     "Clock may jump every 3 s": lambda c: JumpingClock(clocks=c),
     "Clock assumed perfect": lambda c: NoClock(),
-    "Recorder unknown": lambda c: ImpliedClock(),
     "Second harmonic only": lambda c: ImpliedClock(harmonics=(2,), clocks=c),
     "Harmonics to the 10th only": lambda c: ImpliedClock(harmonics=[h for h in HUM if h <= 10], clocks=c),
-    "Even harmonics only": lambda c: ImpliedClock(harmonics=range(2, 31, 2), clocks=c),
+    "Noise level taken as known": lambda c: KnownNoise(clocks=c),
     "Same noise everywhere": lambda c: FlatNoise(clocks=c),
     "Noise constant over the clip": lambda c: ImpliedClock(pool=1.0, clocks=c),
-    "Noise not pooled": lambda c: ImpliedClock(pool=0.0, clocks=c),
     "Best-fit hum strength": lambda c: ImpliedClock(strengths=(6, 6, 1), clocks=c),      # no averaging: every harmonic counts in full
 }
 
@@ -87,20 +92,26 @@ def main():
     a.add_argument("--work", default="work")
     a.add_argument("--out", default="results")
     a.add_argument("--jobs", type=int, default=os.cpu_count())
+    a.add_argument("--sets", nargs="*", default=["test"])
+    a.add_argument("--homes", help="folder with the scores of the homes, for the decision in test C")
     a.add_argument("--saved", action="store_true", help="only make the tables again from ablation.csv.gz")
     a = a.parse_args()
-    from report import decisions, load, paired, rates
+    from report import decisions, load, paired, rates, times
+    from homes_report import read
     path = f"{a.work}/ablation.csv.gz"
     if not a.saved:
         w = Work(a.work)
-        todo = [(a.work, i, s) for s in ("test", "dev") for d in w.split[s] for i in w.recordings(d)]
+        todo = [(a.work, i, s) for s in a.sets for d in w.split[s] for i in w.recordings(d)]
         with Pool(a.jobs) as p:
             pd.DataFrame(itertools.chain.from_iterable(p.imap(job, todo))).to_csv(path, index=False)
-    D = pd.read_csv(path)
+    full = {"dev": "dev", "test": "test"}                                # the complete method was scored by compare.py on the same clips
+    own = [times(load(f"{a.work}/{f}.csv.gz")).query("name in ['Ours', 'Ours, unknown recorder']").assign(set=s) for s, f in full.items() if s in a.sets]
+    D = pd.concat([pd.read_csv(path), *own], ignore_index=True)
+    D["name"] = D.name.replace({"Ours": "Full method", "Ours, unknown recorder": "Recorder unknown"})
     D["ok"] = D.error.abs() <= TOL
     rows = []
     for (s, sec), g in D.groupby(["set", "seconds"]):
-        for n in VARIANTS:
+        for n in ("Full method", *VARIANTS, "Recorder unknown"):
             r = dict(set=s, seconds=sec, variant=n, correct_pct=100 * g[g.name == n].ok.mean())
             if n != "Full method":
                 x = paired(g, "Full method", n)
@@ -110,13 +121,13 @@ def main():
     T.to_csv(f"{a.out}/ablation_time.csv", index=False)
     print(T.to_string(index=False))
     rows = []
-    for grid, f in (("Wuhan, development", "dev"), ("Wuhan, test", "test"), ("US West", "grid_US_full"), ("France, German reference", "grid_FR01_full"), ("Russia", "grid_RU01_full")):
-        if not os.path.exists(f"{a.work}/{f}.csv.gz"):
+    for grid, f in (("China, development", "dev"), ("China, test", "test"), ("Homes, test C", "homes")):
+        if f == "homes" and not a.homes:
             continue
-        q = decisions(load(f"{a.work}/{f}.csv.gz"))
+        q = decisions(read(a.homes, "test3", True) if f == "homes" else load(f"{a.work}/{f}.csv.gz"))
         q = q[q.name == "Ours"]
         for sec, g in q.groupby("seconds"):
-            for s, label in (("clock", "Full score"), ("lead", "Lead only"), ("raw", "Evidence only")):
+            for s, label in (("clock", "Full ratio"), ("rivals", "Rival days only"), ("implied", "Implied clock only"), ("raw", "Evidence only")):
                 rows.append(dict(grid=grid, seconds=sec, score=label, auc=rates(g, s)["auc"], **{f"accepted_at_{int(100 * v)}pct": rates(g, s, far=v)["accept"] for v in (.05, .01)}))
     M = pd.DataFrame(rows).round(3)
     M.to_csv(f"{a.out}/ablation_match.csv", index=False)

@@ -8,7 +8,8 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from report import decisions, load, paired, rates, times  # noqa: E402
+from implied_clock import method  # noqa: E402
+from report import best_statistic, cllr, decisions, load, logistic, paired, rates, times  # noqa: E402
 from results import CLASSIC, METHODS, RECENT, SETS, per_recording  # noqa: E402
 
 L = {30: "A", 60: "B", 120: "C"}
@@ -40,7 +41,7 @@ def harder(D, work, M):
                 if len(zd):
                     x = rates(z, "clock", threshold=rates(zd, "clock", far=far)["threshold"])
                     print("unknown recorder, decision", s, far, "accept", N[f"unkMat{e}{l}"], "threshold from development:", round(x["accept"], 1), "false", round(x["false"], 2))
-    for g, k in G.items():
+    for g, k in (("China", "cn"),):
         d = times(D[g])
         for s, l in L.items():
             e = d[d.seconds == s]
@@ -58,8 +59,8 @@ def harder(D, work, M):
             for s, l in L.items():
                 b = p.loc[M, s]
                 x = paired(d[d.seconds == s], "Ours", b.idxmax())
-                N[f"cx{name[c]}Ours{l}"], N[f"cx{name[c]}Best{l}"], N[f"cx{name[c]}Unk{l}"] = f1(p.loc["Ours", s]), f1(b.max()), f1(p.loc[U, s])
-                print("codec", c, s, "ours", f1(p.loc["Ours", s]), "unknown", f1(p.loc[U, s]), "best", b.idxmax(), f1(b.max()), "gain", [round(v, 1) for v in x[:3]])
+                N[f"cx{name[c]}Ours{l}"], N[f"cx{name[c]}Best{l}"] = f1(p.loc["Ours", s]), f1(b.max())
+                print("codec", c, s, "ours", f1(p.loc["Ours", s]), "best", b.idxmax(), f1(b.max()), "gain", [round(v, 1) for v in x[:3]])
     f = f"{work}/loss_check.csv.gz"
     if os.path.exists(f):
         c = pd.read_csv(f)
@@ -92,7 +93,9 @@ def main():
             r, c = p.loc[[m for m in RECENT if m in M], s], p.loc[CLASSIC, s]
             best = pd.concat([r, c]).idxmax()
             x = paired(d[d.seconds == s], "Ours", best)
-            N[f"{k}Ours{l}"], N[f"{k}Unk{l}"], N[f"{k}Rec{l}"], N[f"{k}RecName{l}"] = f1(p.loc["Ours", s]), f1(p.loc["Ours, unknown recorder", s]), f1(r.max()), METHODS[r.idxmax()][0]
+            N[f"{k}Ours{l}"], N[f"{k}Rec{l}"], N[f"{k}RecName{l}"] = f1(p.loc["Ours", s]), f1(r.max()), METHODS[r.idxmax()][0]
+            if "Ours, unknown recorder" in p.index:
+                N[f"{k}Unk{l}"] = f1(p.loc["Ours, unknown recorder", s])
             N[f"{k}Best{l}"], N[f"{k}BestName{l}"] = f1(max(r.max(), c.max())), METHODS[best][0]
             N[f"{k}Cls{l}"], N[f"{k}Gain{l}"], N[f"{k}Low{l}"], N[f"{k}High{l}"] = f1(c.max()), f1(x[0]), f1(x[1]), f1(x[2])
             print(g, s, "ours", round(p.loc["Ours", s], 1), "best", best, round(p.loc[best, s], 1), "gain", [round(v, 1) for v in x[:3]], "sign p", round(x[5], 4))
@@ -116,7 +119,7 @@ def main():
         N[f"wbLow{l}"], N[f"wbHigh{l}"] = f"{v.min():.0f}", f"{v.max():.0f}"
         N[f"wwLow{l}"], N[f"wwHigh{l}"] = f"{w.xs(s, level=1).min():.0f}", f"{w.xs(s, level=1).max():.0f}"
     t = times(pd.concat([D["dev"], D["China"]]))
-    t = t[(t.name == "Ours") & t.ok].groupby("seconds").wander.median()
+    t = t[(t.name == "Ours") & t.ok].groupby("seconds").wobble.median()
     for s, l in L.items():
         N[f"tw{l}"] = f1(t[s])
         N[f"ratio{l}"] = f"{w.xs(s, level=1).min() / t[s]:.0f}"
@@ -125,9 +128,9 @@ def main():
     for s in L:
         for far in (.05, .01):
             thr[s, far] = rates(qd[(qd.name == "Ours") & (qd.seconds == s)], "clock", far=far)["threshold"]
-    N["thrOne"], N["thrFive"] = (", ".join(f"{thr[s, f]:.2f}" for s in L) for f in (.01, .05))
+    N["calA"], N["calB"], N["calE"] = (t % v for t, v in zip(("%.2f", "$%.2f$", "%.4f"), method.CALIBRATION))
     false = []
-    for g, k in list(G.items())[:4]:
+    for g, k in (("China", "cn"),):
         q = decisions(D[g])
         for s, l in L.items():
             for far, e in ((.05, "Five"), (.01, "One")):
@@ -135,13 +138,15 @@ def main():
                 N[f"{k}Mat{e}{l}"] = f1(rates(z, "clock", far=far)["accept"])
                 fx = rates(z, "clock", threshold=thr[s, far])
                 false.append((g, s, far, fx["false"], fx["accept"]))
-                o = {}
+                o, u = {}, {}
                 for m in M:
-                    st = max(("raw", "margin", "lead", "ratio"), key=lambda x: rates(qd[(qd.name == m) & (qd.seconds == s)], x)["auc"])
-                    o[m] = rates(q[(q.name == m) & (q.seconds == s)], st, far=far)["accept"]
-                o = pd.Series(o)
+                    d_, t_ = qd[(qd.name == m) & (qd.seconds == s)], q[(q.name == m) & (q.seconds == s)]
+                    st = best_statistic(d_)
+                    o[m], u[m] = rates(t_, st, far=far)["accept"], cllr(logistic(d_[st], d_.y)(t_[st]), t_.y)
+                o, u = pd.Series(o), pd.Series(u)
+                N[f"{k}Cllr{l}"], N[f"{k}CllrOth{l}"], N[f"{k}CllrName{l}"] = f"{cllr(method.ImpliedClock.calibrate(z['clock'].values), z.y):.2f}", f"{u.min():.2f}", METHODS[u.idxmin()][0]
                 N[f"{k}Oth{e}{l}"], N[f"{k}OthName{e}{l}"] = f1(o.max()), METHODS[o.idxmax()][0]
-                print("match", g, s, far, "ours", N[f"{k}Mat{e}{l}"], "best", o.idxmax(), f1(o.max()))
+                print("match", g, s, far, "ours", N[f"{k}Mat{e}{l}"], "best", o.idxmax(), f1(o.max()), "Cllr", N[f"{k}Cllr{l}"], N[f"{k}CllrOth{l}"], N[f"{k}CllrName{l}"])
     F = pd.DataFrame(false, columns=["grid", "s", "far", "false", "accept"])
     for far, e in ((.05, "Five"), (.01, "One")):
         N[f"falseLow{e}"], N[f"falseHigh{e}"] = f1(F[F.far == far].false.min()), f1(F[F.far == far].false.max())

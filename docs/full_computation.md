@@ -20,10 +20,10 @@ python simulate.py --work work
 
 ```
 git clone https://github.com/jp3141/60Hz
-python second_grid.py --work work --log "60Hz/60 Hz Feb-Mar 2022.log.zip" --full      # US West, about two hours
-python second_grid.py --work work --log FR01.zip --full                               # France
-python second_grid.py --work work --log RU01.zip --full                               # Russia
-python second_grid.py --work work --log SE01.zip                                      # Sweden, time of recording only
+python second_grid.py --work work --log "60Hz/60 Hz Feb-Mar 2022.log.zip"             # US West
+python second_grid.py --work work --log FR01.zip                                      # France
+python second_grid.py --work work --log RU01.zip                                      # Russia
+python second_grid.py --work work --log SE01.zip                                      # Sweden
 python all_grids.py --work work --out results
 ```
 
@@ -31,7 +31,7 @@ FR01, RU01 and SE01 are files of the database at https://osf.io/by5hu.
 
 ## Recordings in homes
 
-The rules are listed in `homes_protocol.md`. The archive has 211 GB. Only the required recordings (21 GB) are read from it, and only
+The rules are listed in `homes_protocol.md`. The archive has 211 GB. Only the required recordings are read from it, and only
 their baseband is stored.
 
 ```
@@ -39,25 +39,33 @@ python homes.py --out work_homes --recorders 1-14 --hours 063000,070000
 python homes_prepare.py --homes work_homes                                       # grid log, true starts, clocks of recorders 1-6
 python homes_compare.py deepenf --work work --homes work_homes                   # trains DeepENF again with homes 1-3
 python homes_compare.py tune --set dev --work work --homes work_homes            # settings of the compared methods, homes 1-3
-python homes_compare.py ours --set test --work work --homes work_homes           # first test, homes 4-7
+python homes_compare.py ours --set dev --decide --work work --homes work_homes   # decision on a claimed day, homes 1-3
+python homes_compare.py published --set dev --decide --work work --homes work_homes
+python homes_compare.py ours --set test --work work --homes work_homes           # test A, homes 4-7
 python homes_compare.py unknown --set test --work work --homes work_homes
 python homes_compare.py published --set test --work work --homes work_homes
 
-python homes.py --out work_homes --second                                        # second test, 112 further recordings
+python homes.py --out work_homes --second                                        # test B, 112 further recordings
 python homes_prepare.py --homes work_homes --more test2
-python homes_compare.py beats --set test2 --work work --homes work_homes
 python homes_compare.py ours --set test2 --work work --homes work_homes
 python homes_compare.py unknown --set test2 --work work --homes work_homes
 python homes_compare.py published --set test2 --work work --homes work_homes
-python homes_report.py --homes work_homes --set test --out results
-python homes_report.py --homes work_homes --set test2 --out results
+
+python homes.py --out work_homes --third                                         # test C, 108 random daytime recordings
+python homes_prepare.py --homes work_homes --more test3
+python homes_compare.py ours --set test3 --work work --homes work_homes
+python homes_compare.py unknown --set test3 --work work --homes work_homes
+python homes_compare.py published --set test3 --work work --homes work_homes
+python homes_compare.py ours --set test3 --decide --work work --homes work_homes
+python homes_compare.py published --set test3 --decide --work work --homes work_homes
+python homes_report.py --homes work_homes --set test --out results               # also test2 and test3
 ```
 
 ## Compressed audio, ablation and checks
 
 ```
 python compressed_audio.py --data ENF-WHU-Dataset/ENF-WHU-Dataset --work work    # needs ffmpeg, about two hours
-python ablation.py --work work --out results
+python ablation.py --work work --homes work_homes --out results
 python compare.py test --work work --only unknown
 python sensitivity.py --work work --out results
 python validate_loss.py --work work

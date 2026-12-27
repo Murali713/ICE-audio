@@ -2,6 +2,7 @@
 import ctypes
 import os
 import subprocess
+import zlib
 
 import numpy as np
 import scipy.fft as sf
@@ -20,21 +21,57 @@ def reference_track(phase, w):
 _DYN = None
 
 
-def _dynamic(q, r, cut=0.01):
+def _library():
     global _DYN
     if _DYN is None:
         here = os.path.dirname(os.path.abspath(__file__))
-        so = os.path.join(here, "_dynamic.so")
+        so = os.path.join(here, "_dynamic_%08x.so" % zlib.crc32(open(os.path.join(here, "dynamic.c"), "rb").read()))
         if not os.path.exists(so):
             tmp = f"{so}.{os.getpid()}"
             subprocess.run([os.environ.get("CC", "gcc"), "-O3", "-march=native", "-shared", "-fPIC", os.path.join(here, "dynamic.c"), "-o", tmp], check=True)
             os.replace(tmp, so)
-        f = ndpointer(np.float32, flags="C")
-        _DYN = ctypes.CDLL(so).dynamic_match
-        _DYN.argtypes, _DYN.restype = [f, ctypes.c_int, f, ctypes.c_long, ctypes.c_float, f], None
+        f, d, u = (ndpointer(t, flags="C") for t in (np.float32, np.float64, np.uint8))
+        _DYN = ctypes.CDLL(so)
+        _DYN.dynamic_match.argtypes, _DYN.dynamic_match.restype = [f, ctypes.c_int, f, ctypes.c_long, ctypes.c_float, f], None
+        _DYN.bitwise_match.argtypes, _DYN.bitwise_match.restype = [d, u, ctypes.c_int, d, ctypes.c_long, ctypes.c_double, d, d], None
+    return _DYN
+
+
+def _dynamic(q, r, cut=0.01):
     out = np.empty(len(r) - len(q) + 1, np.float32)
-    _DYN(np.ascontiguousarray(q, np.float32), len(q), np.ascontiguousarray(r, np.float32), len(r), cut, out)
+    _library().dynamic_match(np.ascontiguousarray(q, np.float32), len(q), np.ascontiguousarray(r, np.float32), len(r), cut, out)
     return out
+
+
+RULES = ('MSE', 'offset-free MSE', 'CC', 'masked 2025', 'dynamic 2014', 'bitwise 2017')
+NEAR = 0.005        # Hz, threshold of the bitwise similarity as published
+
+
+def bitwise(track, ref, valid=None, other=None):
+    """Bitwise similarity (Zheng et al. 2017): share of samples that lie within 5 mHz of the reference. Many times of a day reach the
+    same share for a short clip; the mean distance decides between them."""
+    def count(q, r, use):
+        share, distance = np.empty(len(r) - len(q) + 1), np.empty(len(r) - len(q) + 1)
+        _library().bitwise_match(np.ascontiguousarray(q, float), np.ascontiguousarray(use, np.uint8), len(q), np.ascontiguousarray(r, float), len(share), NEAR, share, distance)
+        return share - 1e-3 * distance
+
+    q = np.asarray(track, float)
+    if getattr(track, 'sizes', None):                   # extended STFT: outer windows against reference windows of their own size
+        k = len(track.sizes)
+        mid, w = q[k: len(q) - k], track.sizes[-1] + 2
+        total, long = count(mid, ref, np.ones(len(mid))), len(mid) - 1 + w
+        L = len(total)
+        for i, v in enumerate(track.sizes):
+            o = other(v)
+            for a, x in ((o[:L], q[i]), (o[long - v: long - v + L], q[-1 - i])):
+                d = np.abs(a - x)
+                total = total + (d < NEAR) - 1e-3 * np.minimum(d, .1)
+        return total / len(q)
+    use = np.ones(len(q)) if valid is None else np.asarray(valid).astype(bool)
+    if use.sum() < 3:
+        return None
+    y, lead = count(q, ref, use) / use.sum(), getattr(track, 'lead', 0)
+    return np.r_[np.full(lead, -1e30), y] if lead else y
 
 
 _FFT = {}
@@ -103,13 +140,24 @@ def _both_masked(track, valid, ref):
 def match(track, conf, ref, valid=None, clocks=None, want=None, other=None):
     """All matching rules for one track. `valid` marks samples the estimator itself kept (AWHR, ANCC, reliable samples).
     `other(w)` gives the same reference with a window of w seconds."""
+    if want is None or 'bitwise 2017' in want:
+        rest = None if want is None else [m for m in want if m != 'bitwise 2017']
+        y = bitwise(track, ref, valid, other)
+        if rest == []:
+            return None if y is None else {'bitwise 2017': y}
+        o = _match(track, conf, ref, valid, clocks, rest, other)
+        return o if o is None or y is None else {**o, 'bitwise 2017': y}
+    return _match(track, conf, ref, valid, clocks, want, other)
+
+
+def _match(track, conf, ref, valid, clocks, want, other):
     if getattr(track, 'sizes', None):
         return _shrinking(track, ref, other)
     if getattr(valid, 'reach', None) is not None:
         return _both_masked(track, valid, ref)
     lead = getattr(track, 'lead', 0)
     if lead:                    # the track starts before the clip does: shift the answer to the clip's own start
-        o = match(np.asarray(track), conf, ref, valid, clocks, want)
+        o = _match(np.asarray(track), conf, ref, valid, clocks, want, other)
         return {k: np.r_[np.full(lead, -1e30), v] for k, v in o.items()}
     if valid is not None:
         if valid.sum() < 3:
