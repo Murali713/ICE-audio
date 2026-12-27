@@ -65,6 +65,7 @@ python homes_report.py --homes work_homes --set test --out results              
 
 ```
 python compressed_audio.py --data ENF-WHU-Dataset/ENF-WHU-Dataset --work work    # needs ffmpeg, about two hours
+python ablation.py --work work --homes work_homes --noise                        # probability with a known noise level, test C
 python ablation.py --work work --homes work_homes --out results
 python compare.py test --work work --only unknown
 python sensitivity.py --work work --out results
@@ -77,7 +78,6 @@ python wrong_times.py --work work --kit KIT_FOLDER --us "60Hz/60 Hz Feb-Mar 2022
 ```
 python figures/traces.py --work work --out traces.pkl
 python figures/diagrams.py traces.pkl                                            # block diagrams
-python figures/examples.py --work work --out results/paper --recording 57 --clip 1
 python figures/homes.py --homes saved_run/homes --out results/paper --raw work work_homes --gsm rec57_gsm.wav
 ```
 

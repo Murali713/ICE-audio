@@ -38,14 +38,22 @@ def lead(D, sec, a, b, rounds=5000):
 
 
 def claims(homes, which="test3"):
-    """Decision table: statistic, thresholds and calibration of the compared methods come from homes 1 to 3, ours from the Chinese
-    development days."""
-    dev, test, rows = decisions(read(homes, "dev", True)), decisions(read(homes, which, True)), []
-    for (n, s), t in test.groupby(["name", "seconds"]):
-        g = dev[(dev.name == n) & (dev.seconds == s)]
-        stat = "clock" if n == "Ours" else best_statistic(g)
+    """Decision table. Every compared method uses the best of two settings (with and without the bitwise similarity, whose share
+    saturates) and of four statistics, and a calibration of its own; all of this comes from homes 1 to 3. The calibration of our
+    method comes from the Chinese development days."""
+    D = [read(homes, w, True) for w in ("dev", which)]
+    dev, test = (decisions(d.assign(name=d.method)) for d in D)
+    dev, test, rows = dev.assign(base=dev.method.map(base)), test.assign(base=test.method.map(base)), []
+    for (n, s), t in test.groupby(["base", "seconds"]):
+        g = dev[(dev.base == n) & (dev.seconds == s)]
+        if n == "Ours":
+            m, stat = n, "clock"
+        else:
+            best = {m: best_statistic(v) for m, v in g.groupby("method", sort=False)}
+            m = max(best, key=lambda m: rates(g[g.method == m], best[m])["auc"])
+            g, t, stat = g[g.method == m], t[t.method == m], best[m]
         l = ImpliedClock.calibrate(t["clock"].values) if n == "Ours" else logistic(g[stat], g.y)(t[stat])
-        rows.append(dict(method=n, seconds=s, statistic=stat, true_claims=int((t.y == 1).sum()), wrong_claims=int((t.y == 0).sum()), auc=rates(t, stat)["auc"],
+        rows.append(dict(method=n, setting=m, seconds=s, statistic=stat, true_claims=int((t.y == 1).sum()), wrong_claims=int((t.y == 0).sum()), auc=rates(t, stat)["auc"],
                          accept_5pct=rates(t, stat, far=.05)["accept"], accept_1pct=rates(t, stat, far=.01)["accept"], cllr=cllr(l, t.y)))
     return pd.DataFrame(rows).round(3)
 

@@ -156,6 +156,9 @@ def main():
         return train(a.work, a.homes)
     clk = json.load(open(f"{a.homes}/clocks.json"))                     # ppm of development recorders
     picks = json.load(open(f"{a.homes}/settings.json")) if a.step == "published" else None
+    if picks and a.decide:                                              # the share of the bitwise similarity saturates: second setting without it
+        other = C.pick(pd.read_csv(f"{a.homes}/tune_dev.csv.gz"), without="bitwise 2017")
+        picks = {s: v + [m for m in other[s] if m not in v] for s, v in picks.items() if s in ("60", "120")}
     path = f"{a.homes}/{a.step}_{a.set}{'_decide' if a.decide else ''}.csv.gz"
     if a.changed:
         picks = C.changed(path, picks)
@@ -171,13 +174,10 @@ def main():
             print(i + 1, len(todo), round(time.time() - t), flush=True)
     D = pd.DataFrame(out)
     if a.changed:
-        D = C.replace(path, D, picks)
+        D = pd.concat([pd.read_csv(path), D], ignore_index=True) if a.decide else C.replace(path, D, picks)
     D.to_csv(f"{a.homes}/{a.step}_{a.set}{'_decide' if a.decide else ''}.csv.gz", index=False)
     if a.step == "tune":
-        D = D.assign(ok=D.error.abs() <= TOL, base=D.method.map(C.base))
-        s = {str(sec): (lambda m: m.loc[m.groupby("base", sort=False).ok.idxmax()].method.tolist())(
-            g.groupby(["base", "method"], sort=False).ok.sum().reset_index()) for sec, g in D.groupby("seconds")}
-        json.dump(s, open(f"{a.homes}/settings.json", "w"), indent=1)
+        json.dump(C.pick(D), open(f"{a.homes}/settings.json", "w"), indent=1)
     print("done", flush=True)
 
 

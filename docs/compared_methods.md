@@ -11,7 +11,8 @@ with the most correct times on the development set was selected for each clip le
 (`saved_run/settings.json`, `saved_run/homes/settings.json`). `check_fairness.py` repeats this selection from the saved scores.
 
 Matching rules (`baselines/matchers.py`): E mean squared error; E0 the same without offset; C correlation; M masked error (Landro et
-al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in seconds.
+al. 2025); D dynamic matching (Hua et al. 2014); B bitwise similarity (Zheng et al. 2017), the share of samples
+within 5 mHz of the reference. The number is the window in seconds.
 
 ## Reliable samples
 
@@ -21,7 +22,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Early or final mask, chosen on the development set. Limits raised for grids with larger fluctuations.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): early mask, E0, 8 / early mask, E0, 16 / final mask, E0, 16
-* Settings, homes (30 / 60 / 120 / 300 s): early mask, E, 8 / early mask, E, 16 / early mask, E, 32 / final mask, E, 32
+* Settings, homes (30 / 60 / 120 / 300 s): early mask, E, 8 / early mask, E, 16 / early mask, E, 32 / early mask, B, 32
 
 ## Smooth harmonic
 
@@ -31,7 +32,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Applied to audio instead of event streams.
 * Public code: https://github.com/xlx-creater/E-ENF, written for the files of an event camera.
 * Settings, China (30 / 60 / 120 s): D, 8 / D, 8 / D, 8
-* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / E, 8 / D, 16 / D, 16
+* Settings, homes (30 / 60 / 120 / 300 s): B, 8 / B, 8 / B, 8 / B, 16
 
 ## Huber regression
 
@@ -41,7 +42,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Published for detection, used here as frequency estimator. Narrow or wide search band.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): wide, E0, 8 / narrow, E0, 8 / wide, D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): narrow, E, 8 / narrow, E, 16 / narrow, E, 32 / narrow, D, 16
+* Settings, homes (30 / 60 / 120 / 300 s): narrow, E, 8 / narrow, E, 16 / wide, B, 32 / wide, B, 16
 
 ## Extended STFT
 
@@ -51,7 +52,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Smallest window and use of Algorithm 2, chosen on the development set.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): both, 6 s, E0, 8 / clip, 8 s, D, 16 / clip, 16 s, D, 32
-* Settings, homes (30 / 60 / 120 / 300 s): both, 4 s, E, 8 / both, 6 s, E, 8 / clip, 16 s, E, 32 / clip, 8 s, D, 16
+* Settings, homes (30 / 60 / 120 / 300 s): both, 4 s, B, 8 / both, 6 s, E, 8 / both, 8 s, B, 16 / both, 16 s, B, 32
 
 ## LAD regression
 
@@ -61,7 +62,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Second harmonic alone, or harmonics 2-7 without filter or with a filter of 2 s or 5 s.
 * Public code: none found for this article (public code is listed for the related detector of the authors, ICASSP 2023).
 * Settings, China (30 / 60 / 120 s): no filter, E0, 8 / no filter, D, 8 / no filter, D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): no filter, E, 8 / 2 s filter, E, 16 / 2nd harm., E, 32 / 2nd harm., D, 32
+* Settings, homes (30 / 60 / 120 / 300 s): no filter, E, 8 / 2 s filter, E, 16 / 2nd harm., B, 32 / 2nd harm., B, 32
 
 ## RELAX
 
@@ -71,7 +72,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: As for LAD regression.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): no filter, D, 8 / no filter, E0, 16 / no filter, D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): no filter, E, 8 / 2 s filter, E, 16 / 2nd harm., E, 32 / 2nd harm., D, 16
+* Settings, homes (30 / 60 / 120 / 300 s): 2nd harm., B, 8 / 2 s filter, E, 16 / 2nd harm., E, 32 / no filter, B, 16
 
 ## Matrix pencil
 
@@ -81,7 +82,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Order by the published rule or fixed, with or without wavelet filter. The rule was written for grid signals and finds no clear order in noisy audio.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): auto order, no wavelet, E0, 8 / auto order, no wavelet, E0, 16 / auto order, no wavelet, M, 16
-* Settings, homes (30 / 60 / 120 / 300 s): order 4, no wavelet, E, 8 / auto order, no wavelet, E, 8 / auto order, no wavelet, E, 32 / order 4, no wavelet, D, 16
+* Settings, homes (30 / 60 / 120 / 300 s): order 4, no wavelet, E, 8 / auto order, no wavelet, E, 8 / auto order, no wavelet, E, 32 / order 4, no wavelet, B, 32
 
 ## DeepENF
 
@@ -91,7 +92,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Trained for this work on the development set, last four days for early stopping. Training settings are ours.
 * Public code: https://github.com/iTsingalis/DeepENF, **used**.
 * Settings, China (30 / 60 / 120 s): E, 16 / E0, 16 / D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): E, 16 / E, 16 / E, 16 / M, 16
+* Settings, homes (30 / 60 / 120 / 300 s): E, 16 / E, 16 / B, 16 / M, 16
 
 ## AWHR
 
@@ -101,7 +102,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Working rate 800 Hz, segments of one step, parabolic interpolation of peaks. Limits raised for grids with larger fluctuations.
 * Public code: none found (the repository of the article contains the data set).
 * Settings, China (30 / 60 / 120 s): E0, 8 / E0, 8 / E0, 16
-* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / E, 16 / E, 16 / E, 16
+* Settings, homes (30 / 60 / 120 / 300 s): B, 8 / B, 16 / B, 16 / B, 16
 
 ## Trust region
 
@@ -111,7 +112,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Published for detection, used here as frequency estimator. Box of ±0.25 Hz (published) or ±0.1 Hz.
 * Public code: none found.
 * Settings, China (30 / 60 / 120 s): ±0.25 Hz, D, 8 / ±0.25 Hz, E0, 16 / ±0.25 Hz, D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): ±0.1 Hz, E, 8 / ±0.25 Hz, E, 16 / ±0.1 Hz, E, 32 / ±0.25 Hz, D, 32
+* Settings, homes (30 / 60 / 120 / 300 s): ±0.1 Hz, E, 8 / ±0.25 Hz, E, 16 / ±0.25 Hz, B, 32 / ±0.25 Hz, B, 32
 
 ## Hilbert tracking
 
@@ -121,7 +122,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: The pass band is not stated in the article: narrow or wide band, chosen on the development set.
 * Public code: https://github.com/RyanSolent95/enf-video-forensics, a framework for the authentication of videos.
 * Settings, China (30 / 60 / 120 s): narrow, E0, 8 / narrow, D, 8 / narrow, M, 8
-* Settings, homes (30 / 60 / 120 / 300 s): narrow, E, 8 / narrow, E, 8 / narrow, E, 8 / narrow, D, 8
+* Settings, homes (30 / 60 / 120 / 300 s): narrow, B, 8 / narrow, E, 8 / narrow, E, 8 / narrow, D, 8
 
 ## MLE
 
@@ -131,7 +132,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Same frames as for all other estimators.
 * Public code: MATLAB implementation by Hua et al. in https://github.com/ghuawhu/ENF-WHU-Dataset.
 * Settings, China (30 / 60 / 120 s): E0, 8 / E0, 16 / D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / E, 16 / E, 32 / D, 32
+* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / B, 16 / B, 16 / B, 16
 
 ## Weighted MLE
 
@@ -141,7 +142,7 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Set for this work: Same frames as for all other estimators.
 * Public code: MATLAB implementation by Hua et al., same repository.
 * Settings, China (30 / 60 / 120 s): D, 8 / D, 8 / D, 16
-* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / E, 16 / E, 32 / D, 32
+* Settings, homes (30 / 60 / 120 / 300 s): B, 8 / E, 16 / B, 16 / B, 32
 
 ## Harmonic selection
 
@@ -160,4 +161,4 @@ al. 2025); D dynamic matching (Hua et al. 2014). The number is the window in sec
 * Content: Path of the highest energy by dynamic programming.
 * Set for this work: Own tracker after the principle of the article, without its adaptive compensation of further traces. Used for the homes only.
 * Public code: none found.
-* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / E, 16 / E, 32 / M, 32
+* Settings, homes (30 / 60 / 120 / 300 s): E, 8 / B, 16 / E, 32 / B, 16

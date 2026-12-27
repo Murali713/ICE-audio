@@ -88,7 +88,9 @@ tests/               unit tests
   dynamic matching and bitwise similarity.
 * For the decision, every method uses the same eight rival days. Each compared method uses the best of four decision statistics and a
   calibration of its own for every clip length, both from the development set. ICE uses one calibration for all lengths and data.
-* Test C in the homes was scored once, after all methods, settings and calibrations had been fixed. Its rules were written before.
+* Test C in the homes was scored once, after the methods, settings and calibrations had been fixed. Its rules were written before.
+  Only a second decision setting of the compared methods, without bitwise similarity, was added afterwards. It was selected on homes 1
+  to 3 (`docs/homes_protocol.md`).
 * The methods named "Strengthened" are controls and not published methods. They are frequency estimators that receive the
   harmonics of ICE and the known rate errors.
 

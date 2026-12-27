@@ -204,8 +204,11 @@ def run(work, which, mode, picks, ours, jobs, only):
     return pd.DataFrame(out)
 
 
-def pick(D):
-    """For each method and clip length: the setting with most correct times on development days (ties: listed first)."""
+def pick(D, without=None):
+    """For each method and clip length: the setting with most correct times on development days (ties: listed first).
+    without: a matching rule that is left out."""
+    if without:
+        D = D[~D.method.str.contains(without, regex=False)]
     D = D.assign(ok=D.error.abs() <= TOL, base=D.method.map(base))
     out = {}
     for sec, g in D.groupby("seconds"):

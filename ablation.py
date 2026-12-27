@@ -2,11 +2,14 @@
 
     python ablation.py --work work --out results
 
+    python ablation.py --work work --homes work_homes --noise        # probability of the time with a known noise level, test C
+
 Step 1 (finding the time) is searched again for every variant, on the same clips and days as compare.py.
-Step 2 (yes or no) needs no new search: it uses the saved outputs of compare.py and second_grid.py.
+Step 2 (yes or no) needs no new search: it uses the saved outputs of compare.py and homes_compare.py.
 """
 import argparse
 import itertools
+import json
 import os
 from multiprocessing import Pool
 
@@ -83,7 +86,21 @@ def job(a):
         for sec in LENGTHS:
             for q, k in enumerate(W.clips(i, sec)):
                 r = M.locate(Clip(Z[:, k: k + sec * FB]), R)
-                rows.append(dict(set=which, recording=i, day=day, period="true", seconds=sec, clip=q, method=name, name=name, time=r["time"], error=r["time"] - W.start(i, k)))
+                rows.append(dict(set=which, recording=i, day=day, period="true", seconds=sec, clip=q, method=name, name=name, time=r["time"], error=r["time"] - W.start(i, k), probability=r["probability"]))
+    return rows
+
+
+def noise_job(a):
+    """Test C with a noise level that is taken as known."""
+    import homes_compare as H
+    from implied_clock import Reference
+    homes, r, d, h, clocks = a
+    q, ref, rows = H.source(homes, r, d, h), Reference(np.load(f"{homes}/day_{d}.npy")), []
+    begin, M = H.nominal(r, h) + json.load(open(f"{homes}/true_start.json"))[H.key(r, d, h)], KnownNoise(clocks=clocks)
+    for sec in H.LENGTHS:
+        for n, k in enumerate(H.clips(q["ok"], sec, r, d, False, None if h == H.hour(r) else h)):
+            e = M.locate(Clip(q["z"][:, k: k + sec * FB]), ref)
+            rows.append(dict(recorder=r, day=d, hour=h, seconds=sec, clip=n, method="Noise level taken as known", error=e["time"] - begin - k / FB, probability=e["probability"]))
     return rows
 
 
@@ -95,7 +112,14 @@ def main():
     a.add_argument("--sets", nargs="*", default=["test"])
     a.add_argument("--homes", help="folder with the scores of the homes, for the decision in test C")
     a.add_argument("--saved", action="store_true", help="only make the tables again from ablation.csv.gz")
+    a.add_argument("--noise", action="store_true", help="only score test C with a known noise level")
     a = a.parse_args()
+    if a.noise:
+        from homes_compare import recordings
+        clocks = list(json.load(open(f"{a.homes}/clocks.json")).values())
+        with Pool(a.jobs) as p:
+            D = pd.DataFrame(itertools.chain.from_iterable(p.imap(noise_job, [(a.homes, *q, clocks) for q in recordings("test3", a.homes)])))
+        return D.to_csv(f"{a.homes}/noise_test3.csv.gz", index=False)
     from report import decisions, load, paired, rates, times
     from homes_report import read
     path = f"{a.work}/ablation.csv.gz"
@@ -120,6 +144,13 @@ def main():
     T = pd.DataFrame(rows).round({"correct_pct": 1, "loss": 1, "low": 1, "high": 1, "p": 4})
     T.to_csv(f"{a.out}/ablation_time.csv", index=False)
     print(T.to_string(index=False))
+    if a.homes and os.path.exists(f"{a.homes}/noise_test3.csv.gz"):
+        q = [read(a.homes, "test3").query("name == 'Ours'"), pd.read_csv(f"{a.homes}/noise_test3.csv.gz")]
+        P = pd.DataFrame([dict(variant=n, seconds=s, clips=len(g), correct_pct=100 * (g.error.abs() <= TOL).mean(), sure_pct=100 * (g.probability >= .95).mean(),
+                               correct_of_sure_pct=100 * (g[g.probability >= .95].error.abs() <= TOL).mean())
+                          for n, d in zip(("Full method", "Noise level taken as known"), q) for s, g in [("all", d), *d.groupby("seconds")]]).round(1)
+        P.to_csv(f"{a.out}/ablation_noise.csv", index=False)
+        print(P.to_string(index=False))
     rows = []
     for grid, f in (("China, development", "dev"), ("China, test", "test"), ("Homes, test C", "homes")):
         if f == "homes" and not a.homes:

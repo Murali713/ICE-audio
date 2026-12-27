@@ -227,6 +227,7 @@ def match_plane(D, out):
         x, y = (np.clip(z[c].values.astype(float), *lim) for c in ("implied", "rivals"))
         g = theta[s] + np.r_[np.geomspace(1e-3, 30, 200), 1e4]
         edge = -np.log(-np.expm1(theta[s] - g)) + theta[s]                 # -ln(exp(-x) + exp(-y)) = theta
+        g, edge = np.r_[theta[s], g], np.r_[lim[1], edge]
         a.fill_between(g, edge, lim[1], color="#DCFCE7", lw=0, zorder=0)
         a.plot(g, edge, color=GREEN, lw=1.6, zorder=6)
         w, r = z.y.values == 0, z.right.values.astype(bool)
@@ -240,8 +241,9 @@ def match_plane(D, out):
             set_ticks(t, [str(v).replace("-", "−").replace("000", "k") if abs(v) >= 1000 else str(v).replace("-", "−") for v in t])
         a.minorticks_off()
         a.set_title(f"({'abc'[i]}) Decision, {s} s")
-        a.text(.97, .97, "accept", transform=a.transAxes, color=GREEN, fontsize=10.2, va="top", ha="right")
-        a.text(.04, .04, "reject", transform=a.transAxes, color=SLATE, fontsize=10.2)
+        if i == 0:
+            a.text(.97, .97, "accept", transform=a.transAxes, color=GREEN, fontsize=10.2, va="top", ha="right")
+            a.text(.04, .04, "reject", transform=a.transAxes, color=SLATE, fontsize=10.2)
         b, z = ax[1, i], q[q.seconds == s]
         f, C = np.geomspace(.1, 100, 121), {}
         for m in ["Ours", *[m for m in METHODS if m in set(z.name)]]:
@@ -261,7 +263,7 @@ def match_plane(D, out):
         b.plot([1, 1], [o, u], color="k", lw=1.1, zorder=8.5)
         b.plot(1, u, "o", ms=6, color=RED, mec="k", mew=.7, zorder=9)
         b.plot(1, o, "s", ms=5, color=BLUE, mec="k", mew=.7, zorder=9)
-        b.annotate(f"{u:.0f}%", (1, u), (-5, 4), textcoords="offset points", ha="right", va="bottom", color=RED, fontsize=10.2, zorder=9)
+        b.annotate(f"{u:.0f}%", (1, u), (-5, 4 if u < 88 else -5), textcoords="offset points", ha="right", va="bottom" if u < 88 else "top", color=RED, fontsize=10.2, zorder=9)
         b.annotate(f"{o:.0f}%", (1, o), (5, -4), textcoords="offset points", ha="left", va="top", color=BLUE, fontsize=10.2, zorder=9, bbox=dict(fc="w", ec="none", pad=.5, alpha=.7))
         b.set(xscale="log", xlim=(.1, 100), ylim=(-6, 103))
         b.set_xticks([.1, 1, 10, 100], ["0.1", "1", "10", "100"])
@@ -581,16 +583,16 @@ def compressed_table(P, path):
 def ablation_table(T, M, path):
     T = T[T.set == "test"]
     P = T.pivot(index="variant", columns="seconds", values="correct_pct")
-    lo = T.pivot(index="variant", columns="seconds", values="low")
+    lo, hi = (T.pivot(index="variant", columns="seconds", values=c) for c in ("low", "high"))
     order = [v for v in dict.fromkeys(T.variant)]
-    f = lambda v, s: rf"\textbf{{{P.loc[v, s]:.1f}}}" if lo.loc[v, s] > 0 else f"{P.loc[v, s]:.1f}"
+    f = lambda v, s: rf"\textbf{{{P.loc[v, s]:.1f}}}" if lo.loc[v, s] > 0 or hi.loc[v, s] < 0 else f"{P.loc[v, s]:.1f}"
     rows = [v + " & " + " & ".join(f(v, s) for s in (30, 60, 120)) + r" \\" for v in order]
     rows.insert(1, r"\midrule")
     rows += [r"\midrule", r"\multicolumn{4}{@{}l}{\textit{Decision, 1\% false matches}} \\"]
-    for g, n in (("Wuhan, test", "China"), ("US West", "US West"), ("France, German reference", "France / Germany"), ("Russia", "Russia")):
-        for s, l in (("Full ratio", "full ratio"), ("Rival days only", "rival days only"), ("Implied clock only", "implied clock only")):
-            q = M[(M.grid == g) & (M.score == s)].set_index("seconds").accepted_at_1pct
-            rows.append(f"{n}, {l} & " + " & ".join(f"{q[x]:.1f}" for x in (30, 60, 120)) + r" \\")
+    for g, n in (("China, test", "China"), ("Homes, test C", "Homes")):
+        for t, l in (("Full ratio", "full ratio"), ("Rival days only", "rival days only"), ("Implied clock only", "implied clock only")):
+            q = M[(M.grid == g) & (M.score == t)].set_index("seconds").accepted_at_1pct
+            rows.append(f"{n}, {l} & " + " & ".join(f"{q[x]:.1f}" if x in q else "--" for x in (30, 60, 120)) + r" \\")
     table(rows, path)
 
 

@@ -75,10 +75,13 @@ for which in ("test", "test2", "test3"):
         for _, g in p.assign(b=p.method.map(base)).groupby("b")))
     say(f"homes, {which}: every compared method runs with its frozen setting", {(str(s), m) for s, m in zip(p.seconds, p.method)} <= {(s, m) for s in frozen for m in frozen[s]})
 say("homes: the known clocks come from the recorders of homes 1 to 3", set(json.load(open(H + "clocks.json"))) <= set("123456"))
-p, o = pd.read_csv(f"{H}published_test3_decide.csv.gz"), pd.read_csv(f"{H}ours_test3_decide.csv.gz")
+p, o, two = pd.read_csv(f"{H}published_test3_decide.csv.gz"), pd.read_csv(f"{H}ours_test3_decide.csv.gz"), pick(tune, without="bitwise 2017")
 key = ["recorder", "day", "hour", "seconds", "clip", "period", "against"]
-claims = set(map(tuple, o[key].values))
-say("homes, test C: every method decides on the same claims with the same rival days", all(set(map(tuple, g[key].values)) == claims and len(g) == len(claims) for _, g in p.assign(b=p.method.map(base)).groupby("b")))
+want = {sec: set(map(tuple, g[key].values)) for sec, g in o.groupby("seconds")}
+say("homes, test C: every method decides on the same claims with the same rival days",
+    all(set(map(tuple, g[key].values)) == want[sec] and len(g) == len(want[sec]) for (sec, _), g in p.groupby(["seconds", "method"])))
+say("homes, test C: the settings for the decision are the best ones on homes 1 to 3, with and without the bitwise similarity",
+    {(str(s), m) for s, m in zip(p.seconds, p.method)} == {(s, m) for s in ("60", "120") for m in set(frozen[s]) | set(two[s])})
 B, C = (json.load(open(f"{H}{t}.json")) for t in ("test2", "test3"))
 say("homes: tests A, B and C share no recording", not {r[-6:] for r in B + C} & {"063000", "070000"} and not set(B) & set(C))
 say("homes: test C holds daytime recordings only (9:00 to 21:00)", all(90000 <= int(r[-6:]) <= 210000 for r in C))

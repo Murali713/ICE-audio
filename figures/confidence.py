@@ -3,6 +3,7 @@
     python figures/confidence.py --work saved_run --homes saved_run/homes --out paper
 """
 import argparse
+import json
 import os
 import sys
 
@@ -73,8 +74,9 @@ def main():
     cn, cd = times(load(f"{a.work}/test.csv.gz")), times(load(f"{a.work}/dev.csv.gz"))
     H = pd.concat([read(a.homes, s).assign(set=s) for s in ("test", "test2", "test3")], ignore_index=True)
     H["ok"], hd = H.ok > 0, read(a.homes, "dev", True)
-    hd = hd[hd.period == "true"].assign(ok=lambda d: d.ok > 0)
-    fig, ax = plt.subplots(2, 2, figsize=(7.16, 6.5), layout="constrained")
+    frozen = {(int(s), m) for s, v in json.load(open(f"{a.homes}/settings.json")).items() for m in v}
+    hd = hd[(hd.period == "true") & np.array([(s, m) in frozen for s, m in zip(hd.seconds, hd.method)])].assign(ok=lambda d: d.ok > 0)      # settings for the time
+    fig, ax = plt.subplots(2, 2, figsize=(7.16, 6.9), layout="constrained")
     N = {}
 
     b = ax[0, 0]
@@ -85,7 +87,7 @@ def main():
         r.round(2).to_csv(f"{a.out}/reliability_{'china' if m == 'o' else 'homes'}.csv", index=False)
         b.errorbar(r.stated, r.observed, yerr=[r.observed - r.low, r.high - r.observed], fmt="none", ecolor=c, lw=1.2, capsize=2.5, zorder=3)
         b.plot(r.stated, r.observed, color=c, lw=1.2, alpha=.7, zorder=3)
-        b.scatter(r.stated, r.observed, s=16 + 90 * r.clips / r.clips.max(), marker=m, color=c, ec="k", lw=.7, zorder=4, label=t)
+        b.scatter(r.stated, r.observed, s=18 + 45 * r.clips / r.clips.max(), marker=m, color=c, ec="k", lw=.7, zorder=4, label=t)
         o = d[d.name == "Ours"]
         for k, lo, hi in (("Sure", .99, 2), ("High", .95, 2), ("Low", -1, .2)):
             g = o[(o.probability >= lo) & (o.probability < hi)]
@@ -95,14 +97,14 @@ def main():
     b.legend(loc="upper left", markerscale=.8, borderpad=.4)
     b.set_title("(a) Probability of the time")
 
-    for b, t, d, dev, k in ((ax[0, 1], "(b) China, 60 s", cn, cd, "Cn"), (ax[1, 0], "(c) Homes, 60 s", H, hd, "Hm")):
+    for b, t, d, dev, k in ((ax[0, 1], "(b) China, 60 s", cn, cd, "Cn"), (ax[1, 0], "(c) Homes, test C, 60 s", H[H.set == "test3"], hd, "Hm")):
         how, g = choose(dev[dev.seconds == 60]), d[d.seconds == 60]
         x = np.linspace(1, 100, 397)
         C = {m: curve(g[g.name == m], how.get(m, "gap")) for m in METHODS if m in set(g.name)}
         u = curve(g[g.name == "Ours"], "probability")
         at = lambda q: np.interp(x, *q)
         Q = np.array([at(q) for q in C.values()])
-        b.fill_between(x, Q.min(0), Q.max(0), color=BLUE, alpha=.22, lw=0, label=f"Range of the {len(C)} compared")
+        b.fill_between(x, Q.min(0), Q.max(0), color=BLUE, alpha=.22, lw=0, label="Range of compared")
         b.plot(x, Q.max(0), color=BLUE, lw=1.5, label="Best compared")
         b.plot(x, at(u), color=RED, lw=2.4, label="Proposed", zorder=5)
         b.axhline(95, color="k", lw=.8, ls=":")
@@ -112,14 +114,15 @@ def main():
         N[f"cov{k}"], N[f"cov{k}Best"], N[f"cov{k}Name"] = f"{us:.0f}", f"{cov[top]:.0f}", METHODS[top][0]
         b.plot(us, 95, "o", ms=7, color=RED, mec="k", mew=.8, zorder=7)
         b.plot(cov[top], 95, "s", ms=6, color=BLUE, mec="k", mew=.8, zorder=7)
-        b.annotate(f"{us:.0f}%", (us, 95), (-3, -6), textcoords="offset points", ha="right", va="top", color=RED, zorder=8)
-        b.annotate(f"{cov[top]:.0f}%", (cov[top], 95), (-3, -6), textcoords="offset points", ha="right", va="top", color=BLUE, zorder=8)
+        for v, c in ((us, RED), (cov[top], BLUE)):
+            left = v > 15
+            b.annotate(f"{v:.0f}%", (v, 95), (-3, -6) if left else (7, 0), textcoords="offset points", ha="right" if left else "left", va="top" if left else "center", color=c, zorder=8,
+                       bbox=dict(fc="w", ec="none", pad=.6, alpha=.8))
         b.set(xlim=(0, 102), ylim=(0, 104), xlabel="Clips answered (%)", ylabel="Correct among them (%)", xticks=[0, 25, 50, 75, 100], yticks=[0, 25, 50, 75, 95])
         b.set_title(t)
-    ax[0, 1].legend(*(v[::-1] for v in ax[0, 1].get_legend_handles_labels()), loc="lower left", borderpad=.4)
 
     b = ax[1, 1]
-    sets = {"China": decisions(cn_all(a.work)), "Homes, C": decisions(read(a.homes, "test3", True))}
+    sets = {"China": decisions(cn_all(a.work)), "homes C": decisions(read(a.homes, "test3", True))}
     for (t, q), ls in zip(sets.items(), ("-", (0, (4, 1.6)))):
         q = q[(q.name == "Ours") & (q.seconds.isin((60, 120)))]
         l = ImpliedClock.calibrate(q["clock"].values) / np.log(10)
@@ -132,13 +135,14 @@ def main():
         N[f"mis{'Cn' if t == 'China' else 'Hm'}"] = f"{100 * (w > 1).mean():.1f}"
         print(t, "log10 LR: true", np.quantile(l[q.y == 1], [.05, .5, .95]).round(2), "wrong", np.quantile(w, [.05, .5, .95]).round(2), "wrong above 10:", N[f"mis{'Cn' if t == 'China' else 'Hm'}"], "%")
     b.axvline(0, color="k", lw=.8, ls=":")
-    b.set(xlim=(-2.3, 2.3), ylim=(-2, 102), xlabel="Likelihood ratio, at least", ylabel="Claims (%)", yticks=[0, 25, 50, 75, 100])
+    b.set(xlim=(-2.9, 2.9), ylim=(-2, 104), xlabel="Likelihood ratio, at least", ylabel="Claims (%)", yticks=[0, 25, 50, 75, 100])
     b.set_xticks([-2, -1, 0, 1, 2], ["0.01", "0.1", "1", "10", "100"])
-    b.legend(loc="lower left", borderpad=.4)
     b.set_title("(d) Decision, 60 and 120 s")
-    for b in ax.flat:
-        b.grid(color="#E5E7EB", lw=.6)
-        b.set_axisbelow(True)
+    for q in ax.flat:
+        q.grid(color="#E5E7EB", lw=.6)
+        q.set_axisbelow(True)
+    h, l = (u[::-1] + v for u, v in zip(ax[0, 1].get_legend_handles_labels(), b.get_legend_handles_labels()))
+    fig.legend(h, l, loc="outside lower center", ncols=4, handlelength=2.2, columnspacing=1.2)
     fig.savefig(f"{a.out}/figures/confidence.png")
     with open(f"{a.out}/numbers_confidence.tex", "w") as f:
         f.writelines(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in N.items())

@@ -1,46 +1,33 @@
 grid,seconds,score,auc,accepted_at_5pct,accepted_at_1pct
-"Wuhan, development",30,Full score,0.721,18.852,9.836
-"Wuhan, development",30,Lead only,0.724,20.492,6.557
-"Wuhan, development",30,Evidence only,0.503,4.918,1.639
-"Wuhan, development",60,Full score,0.965,83.607,68.852
-"Wuhan, development",60,Lead only,0.951,80.328,36.066
-"Wuhan, development",60,Evidence only,0.516,5.738,1.639
-"Wuhan, development",120,Full score,0.997,98.361,88.525
-"Wuhan, development",120,Lead only,0.979,88.525,39.344
-"Wuhan, development",120,Evidence only,0.573,6.557,1.639
-"Wuhan, test",30,Full score,0.74,26.613,16.935
-"Wuhan, test",30,Lead only,0.747,25.0,13.71
-"Wuhan, test",30,Evidence only,0.503,4.839,1.613
-"Wuhan, test",60,Full score,0.964,84.677,61.29
-"Wuhan, test",60,Lead only,0.948,74.194,28.226
-"Wuhan, test",60,Evidence only,0.517,6.452,1.613
-"Wuhan, test",120,Full score,0.991,97.581,91.129
-"Wuhan, test",120,Lead only,0.97,83.065,44.355
-"Wuhan, test",120,Evidence only,0.576,7.258,1.613
-US West,30,Full score,0.738,22.581,10.484
-US West,30,Lead only,0.737,23.387,10.484
-US West,30,Evidence only,0.503,5.645,1.613
-US West,60,Full score,0.965,86.29,59.677
-US West,60,Lead only,0.949,75.806,34.677
-US West,60,Evidence only,0.515,5.645,1.613
-US West,120,Full score,0.987,95.161,91.129
-US West,120,Lead only,0.968,86.29,25.806
-US West,120,Evidence only,0.573,5.645,2.419
-"France, German reference",30,Full score,0.763,28.226,15.323
-"France, German reference",30,Lead only,0.762,25.806,12.903
-"France, German reference",30,Evidence only,0.503,5.645,1.613
-"France, German reference",60,Full score,0.969,85.484,72.581
-"France, German reference",60,Lead only,0.954,79.032,29.839
-"France, German reference",60,Evidence only,0.521,5.645,1.613
-"France, German reference",120,Full score,0.987,96.774,92.742
-"France, German reference",120,Lead only,0.971,87.097,31.452
-"France, German reference",120,Evidence only,0.575,6.452,2.419
-Russia,30,Full score,0.752,28.226,14.516
-Russia,30,Lead only,0.748,25.806,15.323
-Russia,30,Evidence only,0.503,5.645,1.613
-Russia,60,Full score,0.962,80.645,52.419
-Russia,60,Lead only,0.947,70.968,27.419
-Russia,60,Evidence only,0.514,5.645,1.613
-Russia,120,Full score,0.991,95.161,89.516
-Russia,120,Lead only,0.97,89.516,32.258
-Russia,120,Evidence only,0.569,6.452,1.613
+"China, development",30,Full ratio,0.752,27.049,9.836
+"China, development",30,Rival days only,0.767,26.23,9.836
+"China, development",30,Implied clock only,0.603,2.459,0.0
+"China, development",30,Evidence only,0.504,5.738,1.639
+"China, development",60,Full ratio,0.971,86.066,74.59
+"China, development",60,Rival days only,0.95,76.23,29.508
+"China, development",60,Implied clock only,0.94,59.836,31.967
+"China, development",60,Evidence only,0.539,11.475,3.279
+"China, development",120,Full ratio,0.998,98.361,95.902
+"China, development",120,Rival days only,0.984,90.984,68.852
+"China, development",120,Implied clock only,0.994,96.721,90.984
+"China, development",120,Evidence only,0.691,21.311,18.033
+"China, test",30,Full ratio,0.78,28.226,22.581
+"China, test",30,Rival days only,0.779,27.419,20.968
+"China, test",30,Implied clock only,0.64,1.613,0.0
+"China, test",30,Evidence only,0.509,9.677,3.226
+"China, test",60,Full ratio,0.973,86.29,72.581
+"China, test",60,Rival days only,0.952,68.548,29.839
+"China, test",60,Implied clock only,0.924,53.226,26.613
+"China, test",60,Evidence only,0.551,17.742,16.935
+"China, test",120,Full ratio,0.993,96.774,95.968
+"China, test",120,Rival days only,0.976,86.29,57.258
+"China, test",120,Implied clock only,0.986,95.161,81.452
+"China, test",120,Evidence only,0.68,28.226,23.387
+"Homes, test C",60,Full ratio,0.904,59.813,39.252
+"Homes, test C",60,Rival days only,0.892,50.935,21.963
+"Homes, test C",60,Implied clock only,0.787,5.607,0.0
+"Homes, test C",60,Evidence only,0.535,8.411,2.804
+"Homes, test C",120,Full ratio,0.954,84.211,75.598
+"Homes, test C",120,Rival days only,0.967,85.646,51.675
+"Homes, test C",120,Implied clock only,0.885,47.368,6.699
+"Homes, test C",120,Evidence only,0.644,19.617,12.44

@@ -30,7 +30,7 @@ def shares(D):
 
 
 def main_figure(homes, T, out):
-    fig = plt.figure(figsize=(7.16, 7.4), layout="constrained")
+    fig = plt.figure(figsize=(7.16, 6.9), layout="constrained")
     G = fig.add_gridspec(2, 6)
     a = fig.add_subplot(G[0, :3])
     start, clear = json.load(open(f"{homes}/true_start.json")), {(o["recorder"], o["day"]): o["margin"] >= 8 for o in json.load(open(f"{homes}/offsets.json"))}
@@ -86,7 +86,7 @@ def main_figure(homes, T, out):
             a.set_xlabel("Clip length (s)")
         a.grid(axis="y", color="#E5E7EB", lw=.6)
         a.set_title(f"({'cde'[k]}) Test {t}")
-    fig.legend([h[-1], *h[:-1]], [l[-1], *l[:-1]], ncol=5, fontsize=10.2, loc="outside lower center", handlelength=1.8, columnspacing=1.2)
+    fig.legend([h[-1], *h[:-1]], [l[-1], *l[:-1]], ncol=4, fontsize=10.2, loc="outside lower center", handlelength=1.8, columnspacing=1.2)
     fig.savefig(out)
     plt.close(fig)
     return P

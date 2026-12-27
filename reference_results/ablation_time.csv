@@ -1,67 +1,31 @@
 set,seconds,variant,correct_pct,loss,low,high,recordings_better,recordings_worse,p
-dev,30,Full method,51.6,,,,,,
-dev,30,Clock may jump every 3 s,4.9,46.7,26.9,57.1,40.0,0.0,0.0
-dev,30,Clock assumed perfect,9.8,41.8,28.4,49.4,42.0,3.0,0.0
-dev,30,Recorder unknown,40.2,11.5,2.9,20.9,17.0,3.0,0.0026
-dev,30,Second harmonic only,14.8,36.9,25.7,48.1,36.0,2.0,0.0
-dev,30,Harmonics to the 10th only,37.7,13.9,2.2,31.5,19.0,4.0,0.0026
-dev,30,Even harmonics only,52.5,-0.8,-4.8,1.5,1.0,2.0,1.0
-dev,30,Same noise everywhere,28.7,23.0,13.3,33.0,25.0,5.0,0.0003
-dev,30,Noise constant over the clip,50.0,1.6,-2.4,7.1,5.0,3.0,0.7266
-dev,30,Noise not pooled,50.8,0.8,0.0,2.6,4.0,3.0,1.0
-dev,30,Best-fit hum strength,52.5,-0.8,-3.0,0.0,1.0,2.0,1.0
-dev,60,Full method,91.0,,,,,,
-dev,60,Clock may jump every 3 s,23.0,68.0,53.1,84.8,54.0,0.0,0.0
-dev,60,Clock assumed perfect,19.7,71.3,61.8,81.9,54.0,0.0,0.0
-dev,60,Recorder unknown,90.2,0.8,-2.0,3.5,2.0,1.0,1.0
-dev,60,Second harmonic only,46.7,44.3,25.0,67.9,38.0,2.0,0.0
-dev,60,Harmonics to the 10th only,86.1,4.9,1.3,9.5,5.0,0.0,0.0625
-dev,60,Even harmonics only,91.8,-0.8,-3.5,0.0,0.0,1.0,1.0
-dev,60,Same noise everywhere,77.0,13.9,5.1,20.4,14.0,0.0,0.0001
-dev,60,Noise constant over the clip,86.1,4.9,1.0,10.8,5.0,0.0,0.0625
-dev,60,Noise not pooled,91.8,-0.8,-3.5,0.0,1.0,2.0,1.0
-dev,60,Best-fit hum strength,91.0,0.0,-2.7,2.7,1.0,1.0,1.0
-dev,120,Full method,98.4,,,,,,
-dev,120,Clock may jump every 3 s,56.6,41.8,25.4,63.8,33.0,0.0,0.0
-dev,120,Clock assumed perfect,23.8,74.6,66.3,86.5,52.0,0.0,0.0
-dev,120,Recorder unknown,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-dev,120,Second harmonic only,93.4,4.9,2.1,9.5,6.0,0.0,0.0312
-dev,120,Harmonics to the 10th only,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-dev,120,Even harmonics only,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-dev,120,Same noise everywhere,95.1,3.3,1.2,4.9,4.0,0.0,0.125
-dev,120,Noise constant over the clip,97.5,0.8,0.0,2.9,1.0,0.0,1.0
-dev,120,Noise not pooled,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-dev,120,Best-fit hum strength,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-test,30,Full method,59.7,,,,,,
-test,30,Clock may jump every 3 s,3.2,56.5,37.2,67.8,47.0,0.0,0.0
-test,30,Clock assumed perfect,2.4,57.3,38.9,67.3,47.0,0.0,0.0
-test,30,Recorder unknown,42.7,16.9,6.6,23.0,23.0,4.0,0.0003
-test,30,Second harmonic only,25.8,33.9,14.1,50.8,34.0,2.0,0.0
-test,30,Harmonics to the 10th only,40.3,19.4,9.5,30.0,21.0,1.0,0.0
-test,30,Even harmonics only,58.1,1.6,-1.1,5.8,3.0,1.0,0.625
-test,30,Same noise everywhere,39.5,20.2,8.3,30.2,23.0,1.0,0.0
-test,30,Noise constant over the clip,56.5,3.2,-3.8,9.6,8.0,5.0,0.5811
-test,30,Noise not pooled,56.5,3.2,-1.7,7.1,8.0,4.0,0.3877
-test,30,Best-fit hum strength,59.7,0.0,-2.6,3.2,2.0,2.0,1.0
-test,60,Full method,91.1,,,,,,
-test,60,Clock may jump every 3 s,21.8,69.4,57.9,81.4,55.0,0.0,0.0
-test,60,Clock assumed perfect,14.5,76.6,63.2,84.3,54.0,0.0,0.0
-test,60,Recorder unknown,89.5,1.6,0.0,5.8,2.0,0.0,0.5
-test,60,Second harmonic only,58.9,32.3,19.4,55.1,29.0,0.0,0.0
-test,60,Harmonics to the 10th only,89.5,1.6,-1.9,4.8,3.0,1.0,0.625
-test,60,Even harmonics only,92.7,-1.6,-5.7,0.0,0.0,2.0,0.5
-test,60,Same noise everywhere,81.5,9.7,6.1,16.3,12.0,0.0,0.0005
-test,60,Noise constant over the clip,87.9,3.2,1.0,7.1,4.0,0.0,0.125
-test,60,Noise not pooled,91.9,-0.8,-3.6,2.7,1.0,2.0,1.0
-test,60,Best-fit hum strength,90.3,0.8,0.0,3.6,2.0,1.0,1.0
+test,30,Full method,56.5,,,,,,
+test,30,Clock may jump every 3 s,13.7,42.7,30.0,49.5,40.0,0.0,0.0
+test,30,Clock assumed perfect,2.4,54.0,33.3,65.5,43.0,0.0,0.0
+test,30,Second harmonic only,26.6,29.8,10.0,46.0,29.0,2.0,0.0
+test,30,Harmonics to the 10th only,45.2,11.3,2.9,19.1,14.0,1.0,0.001
+test,30,Noise level taken as known,59.7,-3.2,-7.5,-0.8,3.0,7.0,0.3438
+test,30,Same noise everywhere,55.6,0.8,-3.0,2.5,3.0,2.0,1.0
+test,30,Noise constant over the clip,55.6,0.8,-3.0,2.5,3.0,2.0,1.0
+test,30,Best-fit hum strength,59.7,-3.2,-7.9,0.0,4.0,8.0,0.3877
+test,30,Recorder unknown,44.4,12.1,1.7,18.9,15.0,2.0,0.0023
+test,60,Full method,93.5,,,,,,
+test,60,Clock may jump every 3 s,35.5,58.1,38.7,78.3,45.0,0.0,0.0
+test,60,Clock assumed perfect,14.5,79.0,67.2,86.2,54.0,0.0,0.0
+test,60,Second harmonic only,58.9,34.7,21.4,58.3,30.0,0.0,0.0
+test,60,Harmonics to the 10th only,90.3,3.2,0.0,9.2,3.0,0.0,0.25
+test,60,Noise level taken as known,91.1,2.4,0.0,5.8,3.0,0.0,0.25
+test,60,Same noise everywhere,91.1,2.4,0.0,6.8,3.0,0.0,0.25
+test,60,Noise constant over the clip,91.9,1.6,0.0,4.4,2.0,0.0,0.5
+test,60,Best-fit hum strength,91.9,1.6,-1.7,5.6,3.0,1.0,0.625
+test,60,Recorder unknown,91.1,2.4,0.0,9.0,3.0,0.0,0.25
 test,120,Full method,98.4,,,,,,
-test,120,Clock may jump every 3 s,51.6,46.8,33.3,67.7,41.0,0.0,0.0
+test,120,Clock may jump every 3 s,64.5,33.9,20.4,62.1,30.0,0.0,0.0
 test,120,Clock assumed perfect,16.9,81.5,68.4,89.3,53.0,0.0,0.0
-test,120,Recorder unknown,98.4,0.0,0.0,0.0,0.0,0.0,1.0
 test,120,Second harmonic only,85.5,12.9,7.1,24.0,17.0,1.0,0.0001
 test,120,Harmonics to the 10th only,98.4,0.0,0.0,0.0,0.0,0.0,1.0
-test,120,Even harmonics only,99.2,-0.8,-3.7,0.0,0.0,1.0,1.0
-test,120,Same noise everywhere,91.1,7.3,1.6,20.7,6.0,0.0,0.0312
-test,120,Noise constant over the clip,97.6,0.8,0.0,2.1,1.0,0.0,1.0
-test,120,Noise not pooled,98.4,0.0,0.0,0.0,0.0,0.0,1.0
+test,120,Noise level taken as known,98.4,0.0,0.0,0.0,0.0,0.0,1.0
+test,120,Same noise everywhere,98.4,0.0,0.0,0.0,0.0,0.0,1.0
+test,120,Noise constant over the clip,98.4,0.0,0.0,0.0,0.0,0.0,1.0
 test,120,Best-fit hum strength,98.4,0.0,0.0,0.0,0.0,0.0,1.0
+test,120,Recorder unknown,98.4,0.0,0.0,0.0,0.0,0.0,1.0

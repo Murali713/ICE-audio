@@ -1,0 +1,45 @@
+method,setting,seconds,statistic,true_claims,wrong_claims,auc,accept_5pct,accept_1pct,cllr
+ANCC 2021,ANCC 2021 | MSE | 8,60,ratio,214,2140,0.587,11.682,8.879,0.972
+ANCC 2021,ANCC 2021 | MSE | 16,120,ratio,209,2090,0.803,43.541,35.885,0.722
+AWHR 2025,AWHR 2025 | MSE | 16,60,ratio,214,2140,0.611,11.215,7.009,0.96
+AWHR 2025,AWHR 2025 | MSE | 16,120,ratio,209,2090,0.839,50.239,44.019,0.671
+DeepENF 2025,DeepENF 2025 | MSE | 16,60,margin,214,2140,0.503,0.0,0.0,1.0
+DeepENF 2025,DeepENF 2025 | MSE | 16,120,ratio,209,2090,0.682,23.445,19.139,0.909
+Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | MSE | 8",60,ratio,214,2140,0.609,15.421,10.748,0.976
+Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | MSE | 32",120,ratio,209,2090,0.829,47.368,40.191,0.682
+Harmonic selection 2021,Harmonic selection 2021 (filter 1600) | MSE | 16,60,ratio,214,2140,0.614,10.28,7.009,0.963
+Harmonic selection 2021,Harmonic selection 2021 (filter 1600) | MSE | 32,120,ratio,209,2090,0.775,33.493,28.708,0.798
+Hilbert 2026,Hilbert 2026 (narrow band) | MSE | 8,60,ratio,214,2140,0.586,12.15,10.28,0.966
+Hilbert 2026,Hilbert 2026 (narrow band) | MSE | 8,120,ratio,209,2090,0.677,26.316,22.488,0.873
+Huber 2023,Huber 2023 (their band) | MSE | 16,60,ratio,214,2140,0.629,14.486,12.15,0.962
+Huber 2023,Huber 2023 (their band) | MSE | 32,120,ratio,209,2090,0.832,44.976,37.799,0.715
+LAD 2024,LAD 2024 (filter 1600) | MSE | 16,60,ratio,214,2140,0.624,10.28,6.542,0.963
+LAD 2024,LAD 2024 (second harmonic) | MSE | 32,120,ratio,209,2090,0.838,44.976,36.364,0.698
+MLE 2013,MLE 2013 | MSE | 16,60,ratio,214,2140,0.674,22.897,15.421,0.943
+MLE 2013,MLE 2013 | MSE | 32,120,ratio,209,2090,0.846,46.89,37.321,0.785
+Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | MSE | 8",60,ratio,214,2140,0.623,14.486,6.542,0.99
+Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | MSE | 32",120,ratio,209,2090,0.724,25.837,20.574,0.932
+Ours,Ours,60,clock,214,2140,0.904,59.813,39.252,0.596
+Ours,Ours,120,clock,209,2090,0.954,84.211,75.598,0.482
+RELAX 2024,RELAX 2024 (filter 1600) | MSE | 16,60,ratio,214,2140,0.609,11.682,7.009,0.965
+RELAX 2024,RELAX 2024 (second harmonic) | MSE | 32,120,ratio,209,2090,0.804,41.627,33.014,0.749
+RFA 2020,RFA 2020 (2000) | MSE | 16,60,ratio,214,2140,0.617,14.953,9.813,0.966
+RFA 2020,RFA 2020 (2000) | MSE | 16,120,ratio,209,2090,0.8,41.627,34.45,0.729
+Reliable samples 2022,Reliable samples 2022 (early mask) | MSE | 16,60,ratio,214,2140,0.631,14.486,11.215,0.96
+Reliable samples 2022,Reliable samples 2022 (early mask) | MSE | 32,120,ratio,209,2090,0.831,43.541,37.321,0.698
+Single tone,Single tone | MSE | 16,60,ratio,214,2140,0.634,14.486,11.215,0.967
+Single tone,Single tone | MSE | 32,120,ratio,209,2090,0.831,43.541,37.321,0.696
+Smooth harmonic 2023,Smooth harmonic 2023 | bitwise 2017 | 8,60,margin,214,2140,0.56,6.542,3.738,0.998
+Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 16,120,ratio,209,2090,0.8,43.541,29.187,0.778
+Strengthened MLE,Strengthened MLE | MSE | 16,60,ratio,214,2140,0.691,27.57,21.028,0.936
+Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,ratio,209,2090,0.828,50.239,40.191,0.728
+Strengthened WMLE,Strengthened WMLE | MSE | 16,60,ratio,214,2140,0.703,21.963,16.822,0.9
+Strengthened WMLE,Strengthened WMLE | MSE | 32,120,ratio,209,2090,0.834,43.062,34.45,0.688
+Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,ratio,214,2140,0.671,22.897,10.748,0.937
+Strengthened normalised,Strengthened normalised | bitwise 2017 | 16,120,lead,209,2090,0.807,31.579,22.488,0.815
+Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,raw,214,2140,0.587,7.009,2.804,1.0
+Trace tracking 2021,Trace tracking 2021 | MSE | 32,120,ratio,209,2090,0.832,47.847,29.187,0.842
+Trust region 2026,Trust region 2026 (their box) | MSE | 16,60,ratio,214,2140,0.634,14.953,11.215,0.972
+Trust region 2026,Trust region 2026 (0.1 Hz box) | MSE | 32,120,ratio,209,2090,0.831,43.541,37.321,0.696
+WMLE 2013,WMLE 2013 | MSE | 16,60,ratio,214,2140,0.669,17.757,14.019,0.92
+WMLE 2013,WMLE 2013 | MSE | 32,120,ratio,209,2090,0.831,44.498,33.971,0.687

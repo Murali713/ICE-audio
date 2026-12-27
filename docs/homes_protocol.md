@@ -41,3 +41,7 @@ development days.
 - Reported whether we win or lose: correct times for 30, 60, 120 and 300 s against every method; "unknown recorder" for 30 to 120 s; observed share of correct
   times against the stated probability; accepted true matches at 1% and 5% false matches; log-likelihood-ratio cost.
 - Frozen before scoring (27 Dec 2026, 19:00 IST): code of the method, calibration (slope 0.42, offset -0.12, doubt 0.0018), `settings.json` of the published methods.
+
+Addition after the scoring (28 Dec 2026): the bitwise similarity is the best rule for the time of many published methods, but its share saturates and is a
+weak statistic for the decision. To avoid a disadvantage, every published method was also run for the decision with its best setting without this rule. The
+setting and the statistic with the higher area under the curve on homes 1 to 3 are used. The results of our method were not changed.

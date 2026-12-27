@@ -264,7 +264,7 @@ def pipeline(D, out):
     c.text(3.4, 2.2, "next second τ′", GREY, 10.5, bbox=dict(fc="w", ec="none", pad=1))
     # M4
     c.group(1.52, .08, 3.6, 1.92, "Decision (M4)", GREEN)
-    yl = .98
+    yl = 1.12
 
     def rivals(a):
         v = np.r_[true.same, D["rival"]]
@@ -289,10 +289,10 @@ def pipeline(D, out):
         a.plot(0, 0, "o", color="k", ms=4)
         a.set(xlim=(-1.05, 1.05), ylim=(-.12, 1.05), aspect="equal")
 
-    c.box(4.18, .56, .82, .86, "Implied", PURPLE, g["clock"])
-    c.box(3.2, .56, .84, .86, "Variation", TEAL, widths)
-    c.box(2.4, .56, .66, .86, "Rivals", GREY, rivals)
-    c.box(1.6, .56, .66, .86, "ln LR", GREEN, gauge)
+    c.box(4.18, .56, .82, 1.12, "Implied", PURPLE, g["clock"])
+    c.box(3.2, .56, .84, 1.12, "Variation", TEAL, widths)
+    c.box(2.4, .56, .66, 1.12, "Rivals", GREY, rivals)
+    c.box(1.6, .56, .66, 1.12, "ln LR", GREEN, gauge)
     c.arrow((5.46, yl), (5.0, yl), color=RED)
     c.text(5.2, yl + .13, r"$\hat\tau$", RED, 10.5)
     c.arrow((4.18, yl), (4.04, yl), color=GREEN)
@@ -318,7 +318,7 @@ def key_idea(D, out):
     a.plot(D["j2"] / 3600, y[D["j2"]] - np.nanmax(y), "s", color="#111827", ms=4)
     a.annotate("true time", (D["j"] / 3600, 0), (-6, 3), textcoords="offset points", color=RED, va="center", ha="right")
     a.annotate("best wrong", (D["j2"] / 3600, y[D["j2"]] - np.nanmax(y)), (5, 3), textcoords="offset points", va="center")
-    a.set(xlabel="Time of day (h)", ylabel="Evidence (nats)", xlim=(0, 24), xticks=range(0, 25, 6), ylim=(-2700, 250), yticks=[0, -1000, -2000])
+    a.set(xlabel="Time of day (h)", ylabel="Evidence (nats)", xlim=(0, 24), xticks=range(0, 25, 6), ylim=(-520, 70), yticks=[0, -200, -400])
     a.set_title("(a) One day", loc="left", fontsize=10.2, fontweight="bold")
     for a, cur, dots, col, t in ((ax[1], "ct", "dt", RED, "(b) Clock, true time"), (ax[2], "cw", "dw", "#111827", "(c) Clock, wrong time")):
         a.axhline(0, color="#9CA3AF", lw=.6)
