@@ -1,0 +1,15 @@
+Reliable samples & early mask, E, 8 & early mask, E, 16 & early mask, E, 32 & final mask, E, 32 \\
+Smooth harmonic & E, 8 & E, 8 & D, 16 & D, 16 \\
+Huber regression & narrow, E, 8 & narrow, E, 16 & narrow, E, 32 & narrow, D, 16 \\
+Extended STFT & both, 4~s, E, 8 & both, 6~s, E, 8 & clip, 16~s, E, 32 & clip, 8~s, D, 16 \\
+LAD regression & no filter, E, 8 & 2~s filter, E, 16 & 2nd harm., E, 32 & 2nd harm., D, 32 \\
+RELAX & no filter, E, 8 & 2~s filter, E, 16 & 2nd harm., E, 32 & 2nd harm., D, 16 \\
+Matrix pencil & order 4, no wavelet, E, 8 & auto order, no wavelet, E, 8 & auto order, no wavelet, E, 32 & order 4, no wavelet, D, 16 \\
+DeepENF & E, 16 & E, 16 & E, 16 & M, 16 \\
+AWHR & E, 8 & E, 16 & E, 16 & E, 16 \\
+Trust region & $\pm0.1$ Hz, E, 8 & $\pm0.25$ Hz, E, 16 & $\pm0.1$ Hz, E, 32 & $\pm0.25$ Hz, D, 32 \\
+Hilbert tracking & narrow, E, 8 & narrow, E, 8 & narrow, E, 8 & narrow, D, 8 \\
+MLE & E, 8 & E, 16 & E, 32 & D, 32 \\
+Weighted MLE & E, 8 & E, 16 & E, 32 & D, 32 \\
+Harmonic selection & no filter, E, 8 & 2~s filter, E, 16 & 2~s filter, E, 32 & no filter, D, 16 \\
+Trace tracking & E, 8 & E, 16 & E, 32 & M, 32 \\

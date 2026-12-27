@@ -1,0 +1,72 @@
+"""Check the rules of the comparison on the saved scores in saved_run/. Every line must end with "ok".
+
+    python check_fairness.py
+"""
+import json
+import sys
+
+import pandas as pd
+
+from compare import base, pick
+
+R, bad = "saved_run/", 0
+CLIP = ["recording", "day", "period", "against", "seconds", "clip"]
+SETS = ["dev", "test", "grid_US_full", "grid_FR01_full", "grid_RU01_full", "grid_SE01", *(f"audio_{c}" for c in ("mp3", "aac", "opus16", "phone", "gsm"))]
+
+
+def say(text, ok):
+    global bad
+    bad += not ok
+    print(f"{text:100s} {'ok' if ok else 'FAILED'}")
+
+
+def same_clips(d, key, methods=None):
+    """Every method is scored on the same clips, each clip once."""
+    g = d.groupby("method")
+    n = d[key].drop_duplicates().shape[0]
+    return all(len(q) == n and not q.duplicated(key).any() for _, q in g)
+
+
+split, rec = json.load(open(R + "split.json")), pd.read_csv(R + "recordings.csv")
+say("China: no day is in both the development and the test set", not set(split["dev"]) & set(split["test"]))
+frozen = json.load(open(R + "settings.json"))
+again = pick(pd.read_csv(R + "tune.csv.gz"))
+say("China: the settings of the compared methods are the best ones on the development days", all(set(frozen[s]) == set(again[s]) for s in frozen))
+tune = pd.read_csv(R + "tune.csv.gz", usecols=["day"])
+say("China: the tuning used development days only", set(tune.day) <= set(split["dev"]))
+for name in SETS:
+    d = pd.read_csv(f"{R}{name}.csv.gz")
+    d = d[d.period.astype(str).str.lower() == "true"]
+    if name != "dev":
+        say(f"{name}: test recordings only", set(d.day) <= set(split["test"]))
+    ok = True
+    for s, g in d.groupby("seconds"):
+        clips = g[["recording", "clip"]].drop_duplicates()
+        for m, q in g.assign(b=g.method.map(lambda m: m if m.startswith("Ours") else base(m))).groupby("b"):
+            ok &= len(q) == len(clips) and not q.duplicated(["recording", "clip"]).any()
+    say(f"{name}: every method has exactly one result for the same clips", ok)
+    if name != "dev":
+        used = {(str(s), m) for s, m in zip(d.seconds, d.method) if not m.startswith("Ours")}
+        say(f"{name}: every compared method runs with its frozen setting", used <= {(s, m) for s in frozen for m in frozen[s]})
+sim = pd.read_csv(R + "simulation.csv.gz")
+say("simulation: every method has one result for the same trials",
+    all(sim.groupby(["seconds", "level_db"]).apply(lambda g: g.groupby("method").size().nunique() == 1 and not g.duplicated(["trial", "method"]).any(), include_groups=False)))
+
+H = R + "homes/"
+frozen, tune = json.load(open(H + "settings.json")), pd.read_csv(H + "tune_dev.csv.gz")
+say("homes: the tuning used homes 1 to 3 only", set(tune.recorder) <= set(range(1, 7)))
+again = pick(tune)
+say("homes: the settings of the compared methods are the best ones on homes 1 to 3", all(set(frozen[s]) == set(again[s]) for s in frozen))
+for which in ("test", "test2"):
+    p, o = pd.read_csv(f"{H}published_{which}.csv.gz"), pd.read_csv(f"{H}ours_{which}.csv.gz")
+    key = [c for c in ("recorder", "day", "hour", "seconds", "clip") if c in p and c in o]
+    clips = set(map(tuple, o[key].values))
+    say(f"homes, {which}: homes 4 to 7 only", set(p.recorder) | set(o.recorder) <= set(range(7, 15)))
+    say(f"homes, {which}: every method has exactly one result for the same clips", len(clips) == len(o) and all(
+        set(map(tuple, g[key].values)) == {c for c in clips if c[key.index("seconds")] in set(g.seconds)} and not g.duplicated(key).any()
+        for _, g in p.assign(b=p.method.map(base)).groupby("b")))
+    say(f"homes, {which}: every compared method runs with its frozen setting", {(str(s), m) for s, m in zip(p.seconds, p.method)} <= {(s, m) for s in frozen for m in frozen[s]})
+say("homes: the known clocks come from the recorders of homes 1 to 3", set(json.load(open(H + "clocks.json"))) <= set("123456"))
+second = {r[-6:] for r in json.load(open(H + "test2.json"))}
+say("homes: no recording of the second test was used in the first test (06:30 and 07:00)", not second & {"063000", "070000"})
+sys.exit(bool(bad))

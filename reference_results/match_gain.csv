@@ -1,0 +1,13 @@
+against,seconds,target_false_pct,ours,best_other,other,gain,low,high
+published,30,1.0,16.9,WMLE 2013,6.5,10.5,4.3,14.1
+published,30,5.0,26.6,LAD 2024,12.9,13.7,7.8,17.0
+published,60,1.0,61.3,Harmonic selection 2021,37.9,23.4,9.4,36.6
+published,60,5.0,84.7,LAD 2024,45.2,39.5,20.0,57.0
+published,120,1.0,91.1,LAD 2024,69.4,21.8,9.4,36.1
+published,120,5.0,97.6,Smooth harmonic 2023,76.6,21.0,11.2,30.4
+control,30,1.0,16.9,Strengthened MLE,10.5,6.5,-0.0,12.7
+control,30,5.0,26.6,Strengthened MLE,16.9,9.7,1.7,15.1
+control,60,1.0,61.3,Strengthened MLE,38.7,22.6,7.7,37.8
+control,60,5.0,84.7,Strengthened MLE,45.2,39.5,21.4,54.7
+control,120,1.0,91.1,Strengthened normalised,64.5,26.6,17.3,35.1
+control,120,5.0,97.6,Strengthened normalised,79.0,18.5,10.3,38.9

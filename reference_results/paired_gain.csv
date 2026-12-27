@@ -1,0 +1,127 @@
+ours,seconds,against,recent,gain,low,high,recordings_better,recordings_worse,p
+Ours,30,ANCC 2021,False,48.3871,34.6154,54.5835,45,0,0.0
+"Ours, unknown recorder",30,ANCC 2021,False,31.4516,24.359,34.9206,32,1,0.0
+Ours,30,AWHR 2025,True,48.3871,34.6154,54.5835,45,0,0.0
+"Ours, unknown recorder",30,AWHR 2025,True,31.4516,24.359,34.9206,32,1,0.0
+Ours,30,DeepENF 2025,True,57.2581,39.1304,66.7979,48,0,0.0
+"Ours, unknown recorder",30,DeepENF 2025,True,40.3226,26.1364,53.2267,36,0,0.0
+Ours,30,Extended STFT 2024,True,40.3226,23.9583,50.6944,39,1,0.0
+"Ours, unknown recorder",30,Extended STFT 2024,True,23.3871,14.2857,31.0009,27,2,0.0
+Ours,30,Harmonic selection 2021,False,40.3226,23.75,50.0,40,1,0.0
+"Ours, unknown recorder",30,Harmonic selection 2021,False,23.3871,14.2857,29.9044,28,2,0.0
+Ours,30,Hilbert 2026,True,54.0323,38.5687,61.1704,47,0,0.0
+"Ours, unknown recorder",30,Hilbert 2026,True,37.0968,25.7565,46.7952,36,1,0.0
+Ours,30,Huber 2023,True,40.3226,23.9583,50.6944,40,1,0.0
+"Ours, unknown recorder",30,Huber 2023,True,23.3871,14.2857,31.0009,27,2,0.0
+Ours,30,LAD 2024,True,39.5161,18.9991,50.6944,38,1,0.0
+"Ours, unknown recorder",30,LAD 2024,True,22.5806,9.0,30.114,26,2,0.0
+Ours,30,MLE 2013,False,40.3226,21.2759,51.8941,39,1,0.0
+"Ours, unknown recorder",30,MLE 2013,False,23.3871,11.4576,31.319,27,2,0.0
+Ours,30,Matrix pencil 2025,True,45.9677,31.4815,54.1189,43,1,0.0
+"Ours, unknown recorder",30,Matrix pencil 2025,True,29.0323,21.875,33.1735,30,1,0.0
+Ours,30,RELAX 2024,True,40.3226,23.9583,50.6944,39,0,0.0
+"Ours, unknown recorder",30,RELAX 2024,True,23.3871,14.2857,31.0009,27,2,0.0
+Ours,30,RFA 2020,False,56.4516,38.8889,64.7068,48,0,0.0
+"Ours, unknown recorder",30,RFA 2020,False,39.5161,26.1364,50.794,35,0,0.0
+Ours,30,Reliable samples 2022,True,41.9355,25.0,51.705,41,1,0.0
+"Ours, unknown recorder",30,Reliable samples 2022,True,25.0,15.4756,31.1475,29,2,0.0
+Ours,30,Single tone,False,41.9355,25.0,51.705,41,1,0.0
+"Ours, unknown recorder",30,Single tone,False,25.0,15.4756,31.1475,29,2,0.0
+Ours,30,Smooth harmonic 2023,True,50.0,34.6154,57.2115,47,0,0.0
+"Ours, unknown recorder",30,Smooth harmonic 2023,True,33.0645,25.0,37.8949,34,0,0.0
+Ours,30,Strengthened MLE,False,32.2581,15.9574,42.5536,33,1,0.0
+"Ours, unknown recorder",30,Strengthened MLE,False,15.3226,5.434,23.4698,22,5,0.0015
+Ours,30,Strengthened WMLE,False,34.6774,17.1045,45.537,34,1,0.0
+"Ours, unknown recorder",30,Strengthened WMLE,False,17.7419,7.4468,25.3972,23,5,0.0009
+Ours,30,Strengthened normalised,False,49.1935,33.7838,60.9766,45,1,0.0
+"Ours, unknown recorder",30,Strengthened normalised,False,32.2581,18.75,49.1667,32,2,0.0
+Ours,30,Trace tracking 2021,False,59.6774,39.3912,71.8766,48,0,0.0
+"Ours, unknown recorder",30,Trace tracking 2021,False,42.7419,26.1364,59.0004,36,0,0.0
+Ours,30,Trust region 2026,True,41.9355,25.0,51.705,41,1,0.0
+"Ours, unknown recorder",30,Trust region 2026,True,25.0,15.4756,31.1475,29,2,0.0
+Ours,30,WMLE 2013,False,40.3226,18.9991,52.1984,39,1,0.0
+"Ours, unknown recorder",30,WMLE 2013,False,23.3871,9.0886,31.4518,27,2,0.0
+Ours,60,ANCC 2021,False,61.2903,38.8854,80.2089,47,0,0.0
+"Ours, unknown recorder",60,ANCC 2021,False,59.6774,36.2489,78.4091,45,0,0.0
+Ours,60,AWHR 2025,True,41.129,21.875,59.5238,39,0,0.0
+"Ours, unknown recorder",60,AWHR 2025,True,39.5161,19.7674,57.8435,37,0,0.0
+Ours,60,DeepENF 2025,True,74.1935,63.3316,83.6211,58,0,0.0
+"Ours, unknown recorder",60,DeepENF 2025,True,72.5806,59.7553,82.3088,56,0,0.0
+Ours,60,Extended STFT 2024,True,50.8065,32.3529,68.3673,41,0,0.0
+"Ours, unknown recorder",60,Extended STFT 2024,True,49.1935,29.7872,66.0499,39,0,0.0
+Ours,60,Harmonic selection 2021,False,34.6774,19.5939,48.8889,33,0,0.0
+"Ours, unknown recorder",60,Harmonic selection 2021,False,33.0645,17.4603,46.8266,31,0,0.0
+Ours,60,Hilbert 2026,True,62.9032,36.9565,83.8717,46,0,0.0
+"Ours, unknown recorder",60,Hilbert 2026,True,61.2903,34.6121,81.9483,44,0,0.0
+Ours,60,Huber 2023,True,51.6129,31.5765,68.1836,42,0,0.0
+"Ours, unknown recorder",60,Huber 2023,True,50.0,28.9474,66.3043,40,0,0.0
+Ours,60,LAD 2024,True,37.9032,23.3333,51.924,35,0,0.0
+"Ours, unknown recorder",60,LAD 2024,True,36.2903,21.0526,49.3834,33,0,0.0
+Ours,60,MLE 2013,False,35.4839,21.4286,46.9719,33,0,0.0
+"Ours, unknown recorder",60,MLE 2013,False,33.871,18.9991,45.0,31,0,0.0
+Ours,60,Matrix pencil 2025,True,67.7419,54.6275,78.125,55,0,0.0
+"Ours, unknown recorder",60,Matrix pencil 2025,True,66.129,51.087,76.7452,53,0,0.0
+Ours,60,RELAX 2024,True,33.0645,16.0377,50.0,33,0,0.0
+"Ours, unknown recorder",60,RELAX 2024,True,31.4516,13.5593,48.2766,31,0,0.0
+Ours,60,RFA 2020,False,53.2258,32.6074,69.8413,42,0,0.0
+"Ours, unknown recorder",60,RFA 2020,False,51.6129,30.0,68.1264,40,0,0.0
+Ours,60,Reliable samples 2022,True,54.0323,33.3333,71.5692,43,0,0.0
+"Ours, unknown recorder",60,Reliable samples 2022,True,52.4194,30.7675,69.3913,41,0,0.0
+Ours,60,Single tone,False,54.0323,33.3333,71.5692,43,0,0.0
+"Ours, unknown recorder",60,Single tone,False,52.4194,30.7675,69.3913,41,0,0.0
+Ours,60,Smooth harmonic 2023,True,33.871,18.8884,48.1818,32,0,0.0
+"Ours, unknown recorder",60,Smooth harmonic 2023,True,32.2581,17.0732,46.0323,30,0,0.0
+Ours,60,Strengthened MLE,False,33.871,20.0,47.5,32,0,0.0
+"Ours, unknown recorder",60,Strengthened MLE,False,32.2581,17.8571,44.8287,30,0,0.0
+Ours,60,Strengthened WMLE,False,33.871,19.4422,47.62,33,0,0.0
+"Ours, unknown recorder",60,Strengthened WMLE,False,32.2581,16.2482,45.9473,32,1,0.0
+Ours,60,Strengthened normalised,False,27.4194,19.8113,39.7059,29,1,0.0
+"Ours, unknown recorder",60,Strengthened normalised,False,25.8065,17.8938,36.9052,27,1,0.0
+Ours,60,Trace tracking 2021,False,83.0645,72.409,89.2857,60,0,0.0
+"Ours, unknown recorder",60,Trace tracking 2021,False,81.4516,67.9464,88.3726,58,0,0.0
+Ours,60,Trust region 2026,True,54.0323,33.3333,71.5692,43,0,0.0
+"Ours, unknown recorder",60,Trust region 2026,True,52.4194,30.7675,69.3913,41,0,0.0
+Ours,60,WMLE 2013,False,35.4839,21.5682,53.2627,30,0,0.0
+"Ours, unknown recorder",60,WMLE 2013,False,33.871,19.3319,50.7698,28,0,0.0
+Ours,120,ANCC 2021,False,29.0323,19.3548,46.0552,29,0,0.0
+"Ours, unknown recorder",120,ANCC 2021,False,29.0323,19.3548,46.0552,29,0,0.0
+Ours,120,AWHR 2025,True,16.129,8.2083,27.3819,16,0,0.0
+"Ours, unknown recorder",120,AWHR 2025,True,16.129,8.2083,27.3819,16,0,0.0
+Ours,120,DeepENF 2025,True,28.2258,19.0782,44.4475,30,0,0.0
+"Ours, unknown recorder",120,DeepENF 2025,True,28.2258,19.0782,44.4475,30,0,0.0
+Ours,120,Extended STFT 2024,True,21.7742,12.766,38.8917,23,0,0.0
+"Ours, unknown recorder",120,Extended STFT 2024,True,21.7742,12.766,38.8917,23,0,0.0
+Ours,120,Harmonic selection 2021,False,15.3226,8.6951,27.5862,17,0,0.0
+"Ours, unknown recorder",120,Harmonic selection 2021,False,15.3226,8.6951,27.5862,17,0,0.0
+Ours,120,Hilbert 2026,True,46.7742,29.2683,77.591,36,0,0.0
+"Ours, unknown recorder",120,Hilbert 2026,True,46.7742,29.2683,77.591,36,0,0.0
+Ours,120,Huber 2023,True,19.3548,11.7638,34.6939,23,0,0.0
+"Ours, unknown recorder",120,Huber 2023,True,19.3548,11.7638,34.6939,23,0,0.0
+Ours,120,LAD 2024,True,13.7097,7.4627,25.6098,15,0,0.0001
+"Ours, unknown recorder",120,LAD 2024,True,13.7097,7.4627,25.6098,15,0,0.0001
+Ours,120,MLE 2013,False,16.129,7.9993,34.1463,15,0,0.0001
+"Ours, unknown recorder",120,MLE 2013,False,16.129,7.9993,34.1463,15,0,0.0001
+Ours,120,Matrix pencil 2025,True,32.2581,22.4481,55.3571,31,0,0.0
+"Ours, unknown recorder",120,Matrix pencil 2025,True,32.2581,22.4481,55.3571,31,0,0.0
+Ours,120,RELAX 2024,True,14.5161,6.8627,28.125,15,0,0.0001
+"Ours, unknown recorder",120,RELAX 2024,True,14.5161,6.8627,28.125,15,0,0.0001
+Ours,120,RFA 2020,False,25.8065,17.0732,42.0047,27,0,0.0
+"Ours, unknown recorder",120,RFA 2020,False,25.8065,17.0732,42.0047,27,0,0.0
+Ours,120,Reliable samples 2022,True,25.0,15.4753,44.8718,26,0,0.0
+"Ours, unknown recorder",120,Reliable samples 2022,True,25.0,15.4753,44.8718,26,0,0.0
+Ours,120,Single tone,False,24.1935,15.8725,40.0069,26,0,0.0
+"Ours, unknown recorder",120,Single tone,False,24.1935,15.8725,40.0069,26,0,0.0
+Ours,120,Smooth harmonic 2023,True,9.6774,4.6151,19.5652,11,0,0.001
+"Ours, unknown recorder",120,Smooth harmonic 2023,True,9.6774,4.6151,19.5652,11,0,0.001
+Ours,120,Strengthened MLE,False,18.5484,7.4318,35.2277,16,0,0.0
+"Ours, unknown recorder",120,Strengthened MLE,False,18.5484,7.4318,35.2277,16,0,0.0
+Ours,120,Strengthened WMLE,False,28.2258,16.6667,47.779,28,0,0.0
+"Ours, unknown recorder",120,Strengthened WMLE,False,28.2258,16.6667,47.779,28,0,0.0
+Ours,120,Strengthened normalised,False,8.871,3.6585,20.3704,10,0,0.002
+"Ours, unknown recorder",120,Strengthened normalised,False,8.871,3.6585,20.3704,10,0,0.002
+Ours,120,Trace tracking 2021,False,16.129,9.4203,30.3076,18,0,0.0
+"Ours, unknown recorder",120,Trace tracking 2021,False,16.129,9.4203,30.3076,18,0,0.0
+Ours,120,Trust region 2026,True,23.3871,15.3054,38.3333,26,0,0.0
+"Ours, unknown recorder",120,Trust region 2026,True,23.3871,15.3054,38.3333,26,0,0.0
+Ours,120,WMLE 2013,False,24.1935,16.6667,38.8889,27,0,0.0
+"Ours, unknown recorder",120,WMLE 2013,False,24.1935,16.6667,38.8889,27,0,0.0

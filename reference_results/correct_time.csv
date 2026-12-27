@@ -1,0 +1,553 @@
+set,tolerance_s,method,setting,seconds,clips,correct_pct,low,high
+development,3,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,122,5.7,2.8,11.4
+development,3,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,122,24.6,17.8,32.9
+development,3,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,122,71.3,62.7,78.6
+development,3,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,3,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,122,40.2,31.9,49.0
+development,3,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,122,80.3,72.4,86.4
+development,3,DeepENF 2025,DeepENF 2025 | MSE | 16,30,122,1.6,0.5,5.8
+development,3,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,122,17.2,11.5,24.9
+development,3,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,122,66.4,57.6,74.2
+development,3,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,122,9.0,5.1,15.4
+development,3,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,122,33.6,25.8,42.4
+development,3,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,122,77.9,69.7,84.3
+development,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,122,12.3,7.6,19.3
+development,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,122,53.3,44.5,61.9
+development,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,3,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,122,4.1,1.8,9.2
+development,3,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,122,24.6,17.8,32.9
+development,3,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,122,54.1,45.3,62.7
+development,3,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,122,8.2,4.5,14.4
+development,3,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,122,30.3,22.9,39.0
+development,3,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,122,79.5,71.5,85.7
+development,3,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,122,11.5,7.0,18.3
+development,3,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,122,52.5,43.7,61.1
+development,3,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,3,MLE 2013,MLE 2013 | offset-free MSE | 8,30,122,10.7,6.3,17.4
+development,3,MLE 2013,MLE 2013 | offset-free MSE | 16,60,122,54.1,45.3,62.7
+development,3,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,122,87.7,80.7,92.4
+development,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,122,5.7,2.8,11.4
+development,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,122,24.6,17.8,32.9
+development,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,122,68.9,60.2,76.4
+development,3,Ours,Ours,30,122,51.6,42.9,60.3
+development,3,Ours,Ours,60,122,91.0,84.6,94.9
+development,3,Ours,Ours,120,122,98.4,94.2,99.5
+development,3,"Ours, unknown recorder","Ours, unknown recorder",30,122,40.2,31.9,49.0
+development,3,"Ours, unknown recorder","Ours, unknown recorder",60,122,90.2,83.6,94.3
+development,3,"Ours, unknown recorder","Ours, unknown recorder",120,122,98.4,94.2,99.5
+development,3,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,3,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,122,51.6,42.9,60.3
+development,3,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,122,85.2,77.9,90.5
+development,3,RFA 2020,RFA 2020 (2000) | MSE | 8,30,122,2.5,0.8,7.0
+development,3,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,122,29.5,22.1,38.1
+development,3,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,122,74.6,66.2,81.5
+development,3,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,3,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,122,30.3,22.9,39.0
+development,3,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,122,75.4,67.1,82.2
+development,3,Single tone,Single tone | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,3,Single tone,Single tone | offset-free MSE | 16,60,122,30.3,22.9,39.0
+development,3,Single tone,Single tone | dynamic 2014 | 16,120,122,76.2,67.9,82.9
+development,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,122,45.1,36.5,53.9
+development,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,122,86.1,78.8,91.1
+development,3,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,122,22.1,15.7,30.3
+development,3,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,3,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,122,86.9,79.8,91.8
+development,3,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,122,19.7,13.6,27.6
+development,3,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,122,52.5,43.7,61.1
+development,3,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,122,78.7,70.6,85.0
+development,3,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,122,23.0,16.4,31.2
+development,3,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,3,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,122,89.3,82.6,93.7
+development,3,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,122,0.8,0.1,4.5
+development,3,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,122,17.2,11.5,24.9
+development,3,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,122,83.6,76.0,89.1
+development,3,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,122,7.4,3.9,13.4
+development,3,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,122,30.3,22.9,39.0
+development,3,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,122,76.2,67.9,82.9
+development,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,122,9.0,5.1,15.4
+development,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,122,50.0,41.3,58.7
+development,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,122,83.6,76.0,89.1
+development,5,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,122,5.7,2.8,11.4
+development,5,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,122,24.6,17.8,32.9
+development,5,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,122,71.3,62.7,78.6
+development,5,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,5,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,122,40.2,31.9,49.0
+development,5,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,122,80.3,72.4,86.4
+development,5,DeepENF 2025,DeepENF 2025 | MSE | 16,30,122,2.5,0.8,7.0
+development,5,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,122,18.0,12.2,25.8
+development,5,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,122,66.4,57.6,74.2
+development,5,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,122,9.0,5.1,15.4
+development,5,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,122,33.6,25.8,42.4
+development,5,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,122,78.7,70.6,85.0
+development,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,122,12.3,7.6,19.3
+development,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,122,53.3,44.5,61.9
+development,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,5,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,122,4.1,1.8,9.2
+development,5,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,122,24.6,17.8,32.9
+development,5,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,122,54.1,45.3,62.7
+development,5,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,122,8.2,4.5,14.4
+development,5,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,122,31.1,23.6,39.8
+development,5,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,122,79.5,71.5,85.7
+development,5,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,122,11.5,7.0,18.3
+development,5,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,122,52.5,43.7,61.1
+development,5,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,5,MLE 2013,MLE 2013 | offset-free MSE | 8,30,122,10.7,6.3,17.4
+development,5,MLE 2013,MLE 2013 | offset-free MSE | 16,60,122,54.1,45.3,62.7
+development,5,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,122,87.7,80.7,92.4
+development,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,122,5.7,2.8,11.4
+development,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,122,24.6,17.8,32.9
+development,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,122,70.5,61.9,77.9
+development,5,Ours,Ours,30,122,51.6,42.9,60.3
+development,5,Ours,Ours,60,122,91.0,84.6,94.9
+development,5,Ours,Ours,120,122,98.4,94.2,99.5
+development,5,"Ours, unknown recorder","Ours, unknown recorder",30,122,40.2,31.9,49.0
+development,5,"Ours, unknown recorder","Ours, unknown recorder",60,122,90.2,83.6,94.3
+development,5,"Ours, unknown recorder","Ours, unknown recorder",120,122,98.4,94.2,99.5
+development,5,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,5,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,122,51.6,42.9,60.3
+development,5,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,122,85.2,77.9,90.5
+development,5,RFA 2020,RFA 2020 (2000) | MSE | 8,30,122,2.5,0.8,7.0
+development,5,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,122,30.3,22.9,39.0
+development,5,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,122,74.6,66.2,81.5
+development,5,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,5,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,5,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,122,76.2,67.9,82.9
+development,5,Single tone,Single tone | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,5,Single tone,Single tone | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,5,Single tone,Single tone | dynamic 2014 | 16,120,122,77.0,68.8,83.6
+development,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,122,45.1,36.5,53.9
+development,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,122,86.1,78.8,91.1
+development,5,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,122,22.1,15.7,30.3
+development,5,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,5,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,122,86.9,79.8,91.8
+development,5,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,122,19.7,13.6,27.6
+development,5,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,122,52.5,43.7,61.1
+development,5,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,122,78.7,70.6,85.0
+development,5,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,122,23.0,16.4,31.2
+development,5,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,5,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,122,89.3,82.6,93.7
+development,5,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,122,0.8,0.1,4.5
+development,5,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,122,17.2,11.5,24.9
+development,5,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,122,83.6,76.0,89.1
+development,5,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,122,7.4,3.9,13.4
+development,5,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,5,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,122,76.2,67.9,82.9
+development,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,122,9.0,5.1,15.4
+development,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,122,50.0,41.3,58.7
+development,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,122,83.6,76.0,89.1
+development,10,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,122,5.7,2.8,11.4
+development,10,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,122,24.6,17.8,32.9
+development,10,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,122,71.3,62.7,78.6
+development,10,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,10,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,122,40.2,31.9,49.0
+development,10,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,122,80.3,72.4,86.4
+development,10,DeepENF 2025,DeepENF 2025 | MSE | 16,30,122,2.5,0.8,7.0
+development,10,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,122,18.0,12.2,25.8
+development,10,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,122,66.4,57.6,74.2
+development,10,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,122,9.0,5.1,15.4
+development,10,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,122,33.6,25.8,42.4
+development,10,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,122,79.5,71.5,85.7
+development,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,122,12.3,7.6,19.3
+development,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,122,53.3,44.5,61.9
+development,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,10,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,122,4.1,1.8,9.2
+development,10,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,122,24.6,17.8,32.9
+development,10,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,122,54.9,46.1,63.5
+development,10,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,122,8.2,4.5,14.4
+development,10,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,122,31.1,23.6,39.8
+development,10,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,122,79.5,71.5,85.7
+development,10,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,122,11.5,7.0,18.3
+development,10,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,122,52.5,43.7,61.1
+development,10,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,10,MLE 2013,MLE 2013 | offset-free MSE | 8,30,122,10.7,6.3,17.4
+development,10,MLE 2013,MLE 2013 | offset-free MSE | 16,60,122,54.1,45.3,62.7
+development,10,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,122,87.7,80.7,92.4
+development,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,122,5.7,2.8,11.4
+development,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,122,24.6,17.8,32.9
+development,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,122,70.5,61.9,77.9
+development,10,Ours,Ours,30,122,51.6,42.9,60.3
+development,10,Ours,Ours,60,122,91.0,84.6,94.9
+development,10,Ours,Ours,120,122,98.4,94.2,99.5
+development,10,"Ours, unknown recorder","Ours, unknown recorder",30,122,40.2,31.9,49.0
+development,10,"Ours, unknown recorder","Ours, unknown recorder",60,122,90.2,83.6,94.3
+development,10,"Ours, unknown recorder","Ours, unknown recorder",120,122,98.4,94.2,99.5
+development,10,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,10,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,122,51.6,42.9,60.3
+development,10,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,122,85.2,77.9,90.5
+development,10,RFA 2020,RFA 2020 (2000) | MSE | 8,30,122,2.5,0.8,7.0
+development,10,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,122,30.3,22.9,39.0
+development,10,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,122,74.6,66.2,81.5
+development,10,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,10,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,10,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,122,76.2,67.9,82.9
+development,10,Single tone,Single tone | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,10,Single tone,Single tone | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,10,Single tone,Single tone | dynamic 2014 | 16,120,122,77.0,68.8,83.6
+development,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,122,45.1,36.5,53.9
+development,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,122,86.1,78.8,91.1
+development,10,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,122,22.1,15.7,30.3
+development,10,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,10,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,122,86.9,79.8,91.8
+development,10,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,122,19.7,13.6,27.6
+development,10,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,122,52.5,43.7,61.1
+development,10,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,122,78.7,70.6,85.0
+development,10,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,122,23.0,16.4,31.2
+development,10,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,10,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,122,89.3,82.6,93.7
+development,10,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,122,2.5,0.8,7.0
+development,10,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,122,18.0,12.2,25.8
+development,10,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,122,83.6,76.0,89.1
+development,10,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,122,7.4,3.9,13.4
+development,10,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,10,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,122,76.2,67.9,82.9
+development,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,122,9.0,5.1,15.4
+development,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,122,50.0,41.3,58.7
+development,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,122,83.6,76.0,89.1
+development,15,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,122,5.7,2.8,11.4
+development,15,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,122,24.6,17.8,32.9
+development,15,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,122,71.3,62.7,78.6
+development,15,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,15,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,122,40.2,31.9,49.0
+development,15,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,122,80.3,72.4,86.4
+development,15,DeepENF 2025,DeepENF 2025 | MSE | 16,30,122,2.5,0.8,7.0
+development,15,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,122,18.0,12.2,25.8
+development,15,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,122,66.4,57.6,74.2
+development,15,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,122,9.0,5.1,15.4
+development,15,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,122,33.6,25.8,42.4
+development,15,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,122,79.5,71.5,85.7
+development,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,122,12.3,7.6,19.3
+development,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,122,53.3,44.5,61.9
+development,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,15,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,122,4.1,1.8,9.2
+development,15,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,122,24.6,17.8,32.9
+development,15,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,122,54.9,46.1,63.5
+development,15,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,122,8.2,4.5,14.4
+development,15,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,122,31.1,23.6,39.8
+development,15,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,122,79.5,71.5,85.7
+development,15,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,122,11.5,7.0,18.3
+development,15,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,122,52.5,43.7,61.1
+development,15,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,122,86.1,78.8,91.1
+development,15,MLE 2013,MLE 2013 | offset-free MSE | 8,30,122,10.7,6.3,17.4
+development,15,MLE 2013,MLE 2013 | offset-free MSE | 16,60,122,54.1,45.3,62.7
+development,15,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,122,87.7,80.7,92.4
+development,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,122,5.7,2.8,11.4
+development,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,122,24.6,17.8,32.9
+development,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,122,70.5,61.9,77.9
+development,15,Ours,Ours,30,122,51.6,42.9,60.3
+development,15,Ours,Ours,60,122,91.0,84.6,94.9
+development,15,Ours,Ours,120,122,98.4,94.2,99.5
+development,15,"Ours, unknown recorder","Ours, unknown recorder",30,122,40.2,31.9,49.0
+development,15,"Ours, unknown recorder","Ours, unknown recorder",60,122,90.2,83.6,94.3
+development,15,"Ours, unknown recorder","Ours, unknown recorder",120,122,98.4,94.2,99.5
+development,15,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,15,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,122,51.6,42.9,60.3
+development,15,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,122,85.2,77.9,90.5
+development,15,RFA 2020,RFA 2020 (2000) | MSE | 8,30,122,2.5,0.8,7.0
+development,15,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,122,30.3,22.9,39.0
+development,15,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,122,74.6,66.2,81.5
+development,15,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,15,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,15,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,122,76.2,67.9,82.9
+development,15,Single tone,Single tone | offset-free MSE | 8,30,122,6.6,3.4,12.4
+development,15,Single tone,Single tone | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,15,Single tone,Single tone | dynamic 2014 | 16,120,122,77.0,68.8,83.6
+development,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,122,8.2,4.5,14.4
+development,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,122,45.1,36.5,53.9
+development,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,122,86.1,78.8,91.1
+development,15,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,122,22.1,15.7,30.3
+development,15,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,15,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,122,86.9,79.8,91.8
+development,15,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,122,19.7,13.6,27.6
+development,15,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,122,52.5,43.7,61.1
+development,15,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,122,78.7,70.6,85.0
+development,15,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,122,23.0,16.4,31.2
+development,15,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,122,64.8,55.9,72.7
+development,15,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,122,89.3,82.6,93.7
+development,15,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,122,2.5,0.8,7.0
+development,15,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,122,18.0,12.2,25.8
+development,15,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,122,83.6,76.0,89.1
+development,15,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,122,7.4,3.9,13.4
+development,15,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,122,31.1,23.6,39.8
+development,15,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,122,76.2,67.9,82.9
+development,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,122,9.0,5.1,15.4
+development,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,122,50.0,41.3,58.7
+development,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,122,83.6,76.0,89.1
+test,3,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,3,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,124,29.8,22.5,38.4
+test,3,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,124,69.4,60.8,76.8
+test,3,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,3,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,124,50.0,41.3,58.7
+test,3,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,3,DeepENF 2025,DeepENF 2025 | MSE | 16,30,124,2.4,0.8,6.9
+test,3,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,124,16.9,11.4,24.5
+test,3,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,124,70.2,61.6,77.5
+test,3,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,124,19.4,13.4,27.2
+test,3,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,124,40.3,32.1,49.1
+test,3,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,124,76.6,68.4,83.2
+test,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,124,56.5,47.7,64.9
+test,3,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,124,83.1,75.5,88.6
+test,3,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,124,5.6,2.8,11.2
+test,3,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,124,28.2,21.1,36.7
+test,3,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,124,51.6,42.9,60.2
+test,3,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,3,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,124,39.5,31.4,48.3
+test,3,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,124,79.0,71.0,85.3
+test,3,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,3,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,124,53.2,44.5,61.8
+test,3,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,124,84.7,77.3,90.0
+test,3,MLE 2013,MLE 2013 | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,3,MLE 2013,MLE 2013 | offset-free MSE | 16,60,124,55.6,46.9,64.1
+test,3,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,124,82.3,74.6,88.0
+test,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,124,13.7,8.7,20.9
+test,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,124,23.4,16.8,31.6
+test,3,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,124,66.1,57.4,73.9
+test,3,Ours,Ours,30,124,59.7,50.9,67.9
+test,3,Ours,Ours,60,124,91.1,84.8,95.0
+test,3,Ours,Ours,120,124,98.4,94.3,99.6
+test,3,"Ours, unknown recorder","Ours, unknown recorder",30,124,42.7,34.4,51.5
+test,3,"Ours, unknown recorder","Ours, unknown recorder",60,124,89.5,82.9,93.8
+test,3,"Ours, unknown recorder","Ours, unknown recorder",120,124,98.4,94.3,99.6
+test,3,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,3,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,124,58.1,49.3,66.4
+test,3,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,3,RFA 2020,RFA 2020 (2000) | MSE | 8,30,124,3.2,1.3,8.0
+test,3,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,124,37.9,29.8,46.7
+test,3,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,124,72.6,64.1,79.7
+test,3,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,3,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,3,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,124,73.4,65.0,80.4
+test,3,Single tone,Single tone | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,3,Single tone,Single tone | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,3,Single tone,Single tone | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,124,9.7,5.6,16.2
+test,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,124,57.3,48.5,65.6
+test,3,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,124,88.7,81.9,93.2
+test,3,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,124,27.4,20.3,35.9
+test,3,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,124,57.3,48.5,65.6
+test,3,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,3,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,124,25.0,18.2,33.3
+test,3,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,124,57.3,48.5,65.6
+test,3,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,124,70.2,61.6,77.5
+test,3,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,124,10.5,6.2,17.1
+test,3,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,124,63.7,55.0,71.6
+test,3,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,124,89.5,82.9,93.8
+test,3,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,124,0.0,-0.0,3.0
+test,3,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,124,8.1,4.4,14.2
+test,3,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,3,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,124,17.7,12.0,25.4
+test,3,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,3,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,124,75.0,66.7,81.8
+test,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,124,55.6,46.9,64.1
+test,3,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,5,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,5,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,124,29.8,22.5,38.4
+test,5,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,124,69.4,60.8,76.8
+test,5,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,5,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,124,50.0,41.3,58.7
+test,5,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,5,DeepENF 2025,DeepENF 2025 | MSE | 16,30,124,2.4,0.8,6.9
+test,5,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,124,16.9,11.4,24.5
+test,5,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,124,71.8,63.3,78.9
+test,5,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,124,19.4,13.4,27.2
+test,5,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,124,41.1,32.9,49.9
+test,5,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,124,76.6,68.4,83.2
+test,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,124,56.5,47.7,64.9
+test,5,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,124,83.1,75.5,88.6
+test,5,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,124,5.6,2.8,11.2
+test,5,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,124,28.2,21.1,36.7
+test,5,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,124,51.6,42.9,60.2
+test,5,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,5,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,124,39.5,31.4,48.3
+test,5,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,124,79.0,71.0,85.3
+test,5,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,5,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,124,53.2,44.5,61.8
+test,5,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,124,84.7,77.3,90.0
+test,5,MLE 2013,MLE 2013 | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,5,MLE 2013,MLE 2013 | offset-free MSE | 16,60,124,55.6,46.9,64.1
+test,5,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,124,83.1,75.5,88.6
+test,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,124,13.7,8.7,20.9
+test,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,124,23.4,16.8,31.6
+test,5,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,124,66.1,57.4,73.9
+test,5,Ours,Ours,30,124,59.7,50.9,67.9
+test,5,Ours,Ours,60,124,91.1,84.8,95.0
+test,5,Ours,Ours,120,124,98.4,94.3,99.6
+test,5,"Ours, unknown recorder","Ours, unknown recorder",30,124,42.7,34.4,51.5
+test,5,"Ours, unknown recorder","Ours, unknown recorder",60,124,89.5,82.9,93.8
+test,5,"Ours, unknown recorder","Ours, unknown recorder",120,124,98.4,94.3,99.6
+test,5,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,5,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,124,58.1,49.3,66.4
+test,5,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,5,RFA 2020,RFA 2020 (2000) | MSE | 8,30,124,3.2,1.3,8.0
+test,5,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,124,37.9,29.8,46.7
+test,5,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,124,73.4,65.0,80.4
+test,5,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,5,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,5,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,124,73.4,65.0,80.4
+test,5,Single tone,Single tone | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,5,Single tone,Single tone | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,5,Single tone,Single tone | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,124,9.7,5.6,16.2
+test,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,124,57.3,48.5,65.6
+test,5,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,124,88.7,81.9,93.2
+test,5,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,124,27.4,20.3,35.9
+test,5,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,124,58.1,49.3,66.4
+test,5,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,5,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,124,25.0,18.2,33.3
+test,5,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,124,57.3,48.5,65.6
+test,5,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,124,70.2,61.6,77.5
+test,5,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,124,10.5,6.2,17.1
+test,5,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,124,64.5,55.8,72.4
+test,5,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,124,90.3,83.8,94.4
+test,5,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,124,0.8,0.1,4.4
+test,5,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,124,8.9,5.0,15.2
+test,5,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,5,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,124,17.7,12.0,25.4
+test,5,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,5,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,124,75.0,66.7,81.8
+test,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,124,55.6,46.9,64.1
+test,5,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,10,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,10,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,124,29.8,22.5,38.4
+test,10,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,124,69.4,60.8,76.8
+test,10,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,10,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,124,50.0,41.3,58.7
+test,10,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,10,DeepENF 2025,DeepENF 2025 | MSE | 16,30,124,3.2,1.3,8.0
+test,10,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,124,16.9,11.4,24.5
+test,10,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,124,71.8,63.3,78.9
+test,10,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,124,19.4,13.4,27.2
+test,10,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,124,41.1,32.9,49.9
+test,10,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,124,77.4,69.3,83.9
+test,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,124,56.5,47.7,64.9
+test,10,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,10,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,124,5.6,2.8,11.2
+test,10,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,124,28.2,21.1,36.7
+test,10,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,124,51.6,42.9,60.2
+test,10,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,10,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,124,39.5,31.4,48.3
+test,10,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,10,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,10,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,124,53.2,44.5,61.8
+test,10,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,124,84.7,77.3,90.0
+test,10,MLE 2013,MLE 2013 | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,10,MLE 2013,MLE 2013 | offset-free MSE | 16,60,124,55.6,46.9,64.1
+test,10,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,124,83.1,75.5,88.6
+test,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,124,13.7,8.7,20.9
+test,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,124,23.4,16.8,31.6
+test,10,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,124,66.1,57.4,73.9
+test,10,Ours,Ours,30,124,59.7,50.9,67.9
+test,10,Ours,Ours,60,124,91.1,84.8,95.0
+test,10,Ours,Ours,120,124,98.4,94.3,99.6
+test,10,"Ours, unknown recorder","Ours, unknown recorder",30,124,42.7,34.4,51.5
+test,10,"Ours, unknown recorder","Ours, unknown recorder",60,124,89.5,82.9,93.8
+test,10,"Ours, unknown recorder","Ours, unknown recorder",120,124,98.4,94.3,99.6
+test,10,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,10,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,124,58.1,49.3,66.4
+test,10,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,10,RFA 2020,RFA 2020 (2000) | MSE | 8,30,124,3.2,1.3,8.0
+test,10,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,124,37.9,29.8,46.7
+test,10,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,124,73.4,65.0,80.4
+test,10,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,10,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,10,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,124,73.4,65.0,80.4
+test,10,Single tone,Single tone | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,10,Single tone,Single tone | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,10,Single tone,Single tone | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,124,9.7,5.6,16.2
+test,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,124,57.3,48.5,65.6
+test,10,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,124,88.7,81.9,93.2
+test,10,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,124,28.2,21.1,36.7
+test,10,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,124,58.1,49.3,66.4
+test,10,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,10,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,124,25.0,18.2,33.3
+test,10,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,124,57.3,48.5,65.6
+test,10,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,124,70.2,61.6,77.5
+test,10,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,124,10.5,6.2,17.1
+test,10,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,124,64.5,55.8,72.4
+test,10,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,124,90.3,83.8,94.4
+test,10,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,124,0.8,0.1,4.4
+test,10,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,124,8.9,5.0,15.2
+test,10,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,10,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,124,17.7,12.0,25.4
+test,10,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,10,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,124,75.8,67.6,82.5
+test,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,124,55.6,46.9,64.1
+test,10,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,15,ANCC 2021,ANCC 2021 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,15,ANCC 2021,ANCC 2021 | offset-free MSE | 16,60,124,29.8,22.5,38.4
+test,15,ANCC 2021,ANCC 2021 | offset-free MSE | 16,120,124,69.4,60.8,76.8
+test,15,AWHR 2025,AWHR 2025 | offset-free MSE | 8,30,124,11.3,6.8,18.1
+test,15,AWHR 2025,AWHR 2025 | offset-free MSE | 8,60,124,50.0,41.3,58.7
+test,15,AWHR 2025,AWHR 2025 | offset-free MSE | 16,120,124,82.3,74.6,88.0
+test,15,DeepENF 2025,DeepENF 2025 | MSE | 16,30,124,3.2,1.3,8.0
+test,15,DeepENF 2025,DeepENF 2025 | offset-free MSE | 16,60,124,16.9,11.4,24.5
+test,15,DeepENF 2025,DeepENF 2025 | dynamic 2014 | 16,120,124,71.8,63.3,78.9
+test,15,Extended STFT 2024,"Extended STFT 2024 (both, 6 s) | offset-free MSE | 8",30,124,19.4,13.4,27.2
+test,15,Extended STFT 2024,"Extended STFT 2024 (clip only, 8 s) | dynamic 2014 | 16",60,124,41.1,32.9,49.9
+test,15,Extended STFT 2024,"Extended STFT 2024 (clip only, 16 s) | dynamic 2014 | 32",120,124,77.4,69.3,83.9
+test,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 8,60,124,56.5,47.7,64.9
+test,15,Harmonic selection 2021,Harmonic selection 2021 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,15,Hilbert 2026,Hilbert 2026 (narrow band) | offset-free MSE | 8,30,124,5.6,2.8,11.2
+test,15,Hilbert 2026,Hilbert 2026 (narrow band) | dynamic 2014 | 8,60,124,28.2,21.1,36.7
+test,15,Hilbert 2026,Hilbert 2026 (narrow band) | masked 2025 | 8,120,124,51.6,42.9,60.2
+test,15,Huber 2023,Huber 2023 (wide band) | offset-free MSE | 8,30,124,19.4,13.4,27.2
+test,15,Huber 2023,Huber 2023 (their band) | offset-free MSE | 8,60,124,39.5,31.4,48.3
+test,15,Huber 2023,Huber 2023 (wide band) | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,15,LAD 2024,LAD 2024 (no filter) | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,15,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 8,60,124,53.2,44.5,61.8
+test,15,LAD 2024,LAD 2024 (no filter) | dynamic 2014 | 16,120,124,84.7,77.3,90.0
+test,15,MLE 2013,MLE 2013 | offset-free MSE | 8,30,124,20.2,14.0,28.1
+test,15,MLE 2013,MLE 2013 | offset-free MSE | 16,60,124,55.6,46.9,64.1
+test,15,MLE 2013,MLE 2013 | dynamic 2014 | 16,120,124,83.1,75.5,88.6
+test,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 8",30,124,13.7,8.7,20.9
+test,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | offset-free MSE | 16",60,124,23.4,16.8,31.6
+test,15,Matrix pencil 2025,"Matrix pencil 2025 (their order, no wavelet) | masked 2025 | 16",120,124,66.1,57.4,73.9
+test,15,Ours,Ours,30,124,59.7,50.9,67.9
+test,15,Ours,Ours,60,124,91.1,84.8,95.0
+test,15,Ours,Ours,120,124,98.4,94.3,99.6
+test,15,"Ours, unknown recorder","Ours, unknown recorder",30,124,42.7,34.4,51.5
+test,15,"Ours, unknown recorder","Ours, unknown recorder",60,124,89.5,82.9,93.8
+test,15,"Ours, unknown recorder","Ours, unknown recorder",120,124,98.4,94.3,99.6
+test,15,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,15,RELAX 2024,RELAX 2024 (no filter) | offset-free MSE | 16,60,124,58.1,49.3,66.4
+test,15,RELAX 2024,RELAX 2024 (no filter) | dynamic 2014 | 16,120,124,83.9,76.4,89.3
+test,15,RFA 2020,RFA 2020 (2000) | MSE | 8,30,124,3.2,1.3,8.0
+test,15,RFA 2020,RFA 2020 (2000) | offset-free MSE | 8,60,124,37.9,29.8,46.7
+test,15,RFA 2020,RFA 2020 (2000) | dynamic 2014 | 16,120,124,73.4,65.0,80.4
+test,15,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,15,Reliable samples 2022,Reliable samples 2022 (early mask) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,15,Reliable samples 2022,Reliable samples 2022 (final mask) | offset-free MSE | 16,120,124,73.4,65.0,80.4
+test,15,Single tone,Single tone | offset-free MSE | 8,30,124,17.7,12.0,25.4
+test,15,Single tone,Single tone | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,15,Single tone,Single tone | dynamic 2014 | 16,120,124,74.2,65.8,81.1
+test,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,30,124,9.7,5.6,16.2
+test,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,60,124,57.3,48.5,65.6
+test,15,Smooth harmonic 2023,Smooth harmonic 2023 | dynamic 2014 | 8,120,124,88.7,81.9,93.2
+test,15,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 8,30,124,28.2,21.1,36.7
+test,15,Strengthened MLE,Strengthened MLE | offset-free MSE + clock rule | 16,60,124,58.1,49.3,66.4
+test,15,Strengthened MLE,Strengthened MLE | dynamic 2014 | 16,120,124,79.8,71.9,86.0
+test,15,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 8,30,124,25.0,18.2,33.3
+test,15,Strengthened WMLE,Strengthened WMLE | offset-free MSE + clock rule | 16,60,124,57.3,48.5,65.6
+test,15,Strengthened WMLE,Strengthened WMLE | dynamic 2014 | 8,120,124,70.2,61.6,77.5
+test,15,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 8,30,124,10.5,6.2,17.1
+test,15,Strengthened normalised,Strengthened normalised | offset-free MSE + clock rule | 16,60,124,64.5,55.8,72.4
+test,15,Strengthened normalised,Strengthened normalised | dynamic 2014 | 16,120,124,90.3,83.8,94.4
+test,15,Trace tracking 2021,Trace tracking 2021 | MSE | 8,30,124,0.8,0.1,4.4
+test,15,Trace tracking 2021,Trace tracking 2021 | MSE | 16,60,124,8.9,5.0,15.2
+test,15,Trace tracking 2021,Trace tracking 2021 | offset-free MSE | 16,120,124,83.1,75.5,88.6
+test,15,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 8,30,124,17.7,12.0,25.4
+test,15,Trust region 2026,Trust region 2026 (their box) | offset-free MSE | 16,60,124,37.1,29.1,45.9
+test,15,Trust region 2026,Trust region 2026 (their box) | dynamic 2014 | 16,120,124,75.8,67.6,82.5
+test,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,30,124,19.4,13.4,27.2
+test,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 8,60,124,55.6,46.9,64.1
+test,15,WMLE 2013,WMLE 2013 | dynamic 2014 | 16,120,124,74.2,65.8,81.1

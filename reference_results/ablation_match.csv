@@ -1,0 +1,46 @@
+grid,seconds,score,auc,accepted_at_5pct,accepted_at_1pct
+"Wuhan, development",30,Full score,0.721,18.852,9.836
+"Wuhan, development",30,Lead only,0.724,20.492,6.557
+"Wuhan, development",30,Evidence only,0.503,4.918,1.639
+"Wuhan, development",60,Full score,0.965,83.607,68.852
+"Wuhan, development",60,Lead only,0.951,80.328,36.066
+"Wuhan, development",60,Evidence only,0.516,5.738,1.639
+"Wuhan, development",120,Full score,0.997,98.361,88.525
+"Wuhan, development",120,Lead only,0.979,88.525,39.344
+"Wuhan, development",120,Evidence only,0.573,6.557,1.639
+"Wuhan, test",30,Full score,0.74,26.613,16.935
+"Wuhan, test",30,Lead only,0.747,25.0,13.71
+"Wuhan, test",30,Evidence only,0.503,4.839,1.613
+"Wuhan, test",60,Full score,0.964,84.677,61.29
+"Wuhan, test",60,Lead only,0.948,74.194,28.226
+"Wuhan, test",60,Evidence only,0.517,6.452,1.613
+"Wuhan, test",120,Full score,0.991,97.581,91.129
+"Wuhan, test",120,Lead only,0.97,83.065,44.355
+"Wuhan, test",120,Evidence only,0.576,7.258,1.613
+US West,30,Full score,0.738,22.581,10.484
+US West,30,Lead only,0.737,23.387,10.484
+US West,30,Evidence only,0.503,5.645,1.613
+US West,60,Full score,0.965,86.29,59.677
+US West,60,Lead only,0.949,75.806,34.677
+US West,60,Evidence only,0.515,5.645,1.613
+US West,120,Full score,0.987,95.161,91.129
+US West,120,Lead only,0.968,86.29,25.806
+US West,120,Evidence only,0.573,5.645,2.419
+"France, German reference",30,Full score,0.763,28.226,15.323
+"France, German reference",30,Lead only,0.762,25.806,12.903
+"France, German reference",30,Evidence only,0.503,5.645,1.613
+"France, German reference",60,Full score,0.969,85.484,72.581
+"France, German reference",60,Lead only,0.954,79.032,29.839
+"France, German reference",60,Evidence only,0.521,5.645,1.613
+"France, German reference",120,Full score,0.987,96.774,92.742
+"France, German reference",120,Lead only,0.971,87.097,31.452
+"France, German reference",120,Evidence only,0.575,6.452,2.419
+Russia,30,Full score,0.752,28.226,14.516
+Russia,30,Lead only,0.748,25.806,15.323
+Russia,30,Evidence only,0.503,5.645,1.613
+Russia,60,Full score,0.962,80.645,52.419
+Russia,60,Lead only,0.947,70.968,27.419
+Russia,60,Evidence only,0.514,5.645,1.613
+Russia,120,Full score,0.991,95.161,89.516
+Russia,120,Lead only,0.97,89.516,32.258
+Russia,120,Evidence only,0.569,6.452,1.613

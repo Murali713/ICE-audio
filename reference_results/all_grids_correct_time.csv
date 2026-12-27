@@ -1,0 +1,116 @@
+grid,method,correct_30s,correct_60s,correct_120s
+China (own hum),ANCC 2021,11.3,29.8,69.4
+China (own hum),AWHR 2025,11.3,50.0,82.3
+China (own hum),DeepENF 2025,2.4,16.9,70.2
+China (own hum),Extended STFT 2024,19.4,40.3,76.6
+China (own hum),Harmonic selection 2021,19.4,56.5,83.1
+China (own hum),Hilbert 2026,5.6,28.2,51.6
+China (own hum),Huber 2023,19.4,39.5,79.0
+China (own hum),LAD 2024,20.2,53.2,84.7
+China (own hum),MLE 2013,19.4,55.6,82.3
+China (own hum),Matrix pencil 2025,13.7,23.4,66.1
+China (own hum),Ours,59.7,91.1,98.4
+China (own hum),"Ours, unknown recorder",42.7,89.5,98.4
+China (own hum),RELAX 2024,19.4,58.1,83.9
+China (own hum),RFA 2020,3.2,37.9,72.6
+China (own hum),Reliable samples 2022,17.7,37.1,73.4
+China (own hum),Single tone,17.7,37.1,74.2
+China (own hum),Smooth harmonic 2023,9.7,57.3,88.7
+China (own hum),Strengthened MLE,27.4,57.3,79.8
+China (own hum),Strengthened WMLE,25.0,57.3,70.2
+China (own hum),Strengthened normalised,10.5,63.7,89.5
+China (own hum),Trace tracking 2021,0.0,8.1,82.3
+China (own hum),Trust region 2026,17.7,37.1,75.0
+China (own hum),WMLE 2013,19.4,55.6,74.2
+US West,ANCC 2021,11.3,20.2,48.4
+US West,AWHR 2025,12.1,31.5,53.2
+US West,DeepENF 2025,1.6,8.9,62.9
+US West,Extended STFT 2024,17.7,33.1,75.0
+US West,Harmonic selection 2021,17.7,50.0,86.3
+US West,Hilbert 2026,4.0,28.2,50.8
+US West,Huber 2023,16.9,27.4,78.2
+US West,LAD 2024,16.1,51.6,87.1
+US West,MLE 2013,18.5,53.2,83.1
+US West,Matrix pencil 2025,14.5,26.6,61.3
+US West,Ours,49.2,91.9,97.6
+US West,"Ours, unknown recorder",32.3,89.5,97.6
+US West,RELAX 2024,12.1,52.4,85.5
+US West,RFA 2020,3.2,24.2,48.4
+US West,Reliable samples 2022,16.1,29.0,74.2
+US West,Single tone,16.1,29.0,75.8
+US West,Smooth harmonic 2023,10.5,50.0,88.7
+US West,Strengthened MLE,29.0,66.1,81.5
+US West,Strengthened WMLE,25.8,63.7,82.3
+US West,Strengthened normalised,12.9,74.2,88.7
+US West,Trace tracking 2021,0.0,5.6,84.7
+US West,Trust region 2026,16.1,29.0,75.0
+US West,WMLE 2013,18.5,53.2,87.1
+"France, German reference",ANCC 2021,5.6,23.4,46.0
+"France, German reference",AWHR 2025,6.5,34.7,50.8
+"France, German reference",DeepENF 2025,0.0,8.1,61.3
+"France, German reference",Extended STFT 2024,16.9,37.1,77.4
+"France, German reference",Harmonic selection 2021,16.9,55.6,86.3
+"France, German reference",Hilbert 2026,2.4,29.8,51.6
+"France, German reference",Huber 2023,13.7,32.3,84.7
+"France, German reference",LAD 2024,16.1,54.8,87.1
+"France, German reference",MLE 2013,15.3,52.4,81.5
+"France, German reference",Matrix pencil 2025,12.1,29.8,60.5
+"France, German reference",Ours,55.6,91.1,97.6
+"France, German reference","Ours, unknown recorder",43.5,90.3,97.6
+"France, German reference",RELAX 2024,11.3,55.6,83.1
+"France, German reference",RFA 2020,2.4,25.0,48.4
+"France, German reference",Reliable samples 2022,15.3,33.9,76.6
+"France, German reference",Single tone,15.3,34.7,80.6
+"France, German reference",Smooth harmonic 2023,9.7,53.2,87.9
+"France, German reference",Strengthened MLE,29.8,65.3,81.5
+"France, German reference",Strengthened WMLE,27.4,68.5,76.6
+"France, German reference",Strengthened normalised,12.9,75.8,93.5
+"France, German reference",Trace tracking 2021,0.8,12.9,87.1
+"France, German reference",Trust region 2026,15.3,34.7,80.6
+"France, German reference",WMLE 2013,15.3,54.0,88.7
+Russia,ANCC 2021,8.1,20.2,49.2
+Russia,AWHR 2025,8.9,29.0,53.2
+Russia,DeepENF 2025,0.0,4.8,54.8
+Russia,Extended STFT 2024,20.2,30.6,73.4
+Russia,Harmonic selection 2021,16.1,50.8,86.3
+Russia,Hilbert 2026,3.2,30.6,49.2
+Russia,Huber 2023,17.7,29.0,79.0
+Russia,LAD 2024,16.9,54.0,87.1
+Russia,MLE 2013,16.9,46.8,81.5
+Russia,Matrix pencil 2025,13.7,23.4,67.7
+Russia,Ours,56.5,91.1,97.6
+Russia,"Ours, unknown recorder",34.7,86.3,97.6
+Russia,RELAX 2024,12.9,50.0,85.5
+Russia,RFA 2020,1.6,24.2,48.4
+Russia,Reliable samples 2022,17.7,29.8,75.0
+Russia,Single tone,17.7,29.8,75.0
+Russia,Smooth harmonic 2023,11.3,41.9,90.3
+Russia,Strengthened MLE,26.6,61.3,79.8
+Russia,Strengthened WMLE,27.4,65.3,82.3
+Russia,Strengthened normalised,11.3,74.2,91.9
+Russia,Trace tracking 2021,0.0,4.8,86.3
+Russia,Trust region 2026,16.9,29.8,75.0
+Russia,WMLE 2013,17.7,52.4,87.1
+Sweden,ANCC 2021,10.5,30.6,56.5
+Sweden,AWHR 2025,16.9,42.7,58.1
+Sweden,DeepENF 2025,1.6,15.3,38.7
+Sweden,Extended STFT 2024,26.6,61.3,49.2
+Sweden,Harmonic selection 2021,35.5,81.5,90.3
+Sweden,Hilbert 2026,5.6,34.7,74.2
+Sweden,Huber 2023,24.2,54.8,95.2
+Sweden,LAD 2024,37.9,81.5,90.3
+Sweden,MLE 2013,33.1,57.3,84.7
+Sweden,Matrix pencil 2025,22.6,27.4,84.7
+Sweden,Ours,86.3,96.8,99.2
+Sweden,"Ours, unknown recorder",80.6,96.0,99.2
+Sweden,RELAX 2024,32.3,54.0,90.3
+Sweden,RFA 2020,5.6,29.0,50.0
+Sweden,Reliable samples 2022,27.4,60.5,91.1
+Sweden,Single tone,25.8,59.7,95.2
+Sweden,Smooth harmonic 2023,15.3,74.2,93.5
+Sweden,Strengthened MLE,51.6,56.5,82.3
+Sweden,Strengthened WMLE,35.5,46.8,67.7
+Sweden,Strengthened normalised,38.7,69.4,95.2
+Sweden,Trace tracking 2021,0.0,21.8,79.0
+Sweden,Trust region 2026,26.6,59.7,95.2
+Sweden,WMLE 2013,25.0,58.9,76.6
