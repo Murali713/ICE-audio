@@ -528,7 +528,7 @@ def table(rows, path):
 
 
 def cite(m):
-    return f"{METHODS[m][0]}~\\cite{{{METHODS[m][2]}}} & {m.split()[-1]}"
+    return f"{METHODS[m][0]}~\\cite{{{METHODS[m][2]}}}"
 
 
 def body(P, methods, cols):
@@ -556,9 +556,9 @@ def tables(D, S, out):
     h = holm([q[1] for q in raw])
     info = {q[0]: (*q[2:], hh) for q, hh in zip(raw, h)}
     _, line = body(P, M, [30, 60, 120])
-    rows = [rf"\textbf{{ICE (proposed)}} & -- & {line('Ours')} & {R['Ours'].mean():.1f} & {K['Ours']:.1f} & -- & -- & -- \\", r"\midrule"]
+    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} & {R['Ours'].mean():.1f} & {K['Ours']:.1f} & -- & -- & -- \\", r"\midrule"]
     for title, L in (("Methods of 2022--2026", RECENT), ("Classical reference", CLASSIC)):
-        rows.append(rf"\multicolumn{{10}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
+        rows.append(rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
         for m in [m for m in L if m in M]:
             w, l, g, hh = info[m]
             rows.append(rf"{cite(m)} & {line(m)} & {R[m].mean():.1f} & {K[m]:.1f} & {g[0]:.1f} [{g[1]:.0f}, {g[2]:.0f}] & {w}/{l} & {pv(hh)} \\")
@@ -570,9 +570,9 @@ def tables(D, S, out):
     B = pd.concat(big, axis=1)
     cols = [c for c in B.columns if c[0] != "China"]
     _, line = body(B, M, cols)
-    rows = [rf"\textbf{{ICE (proposed)}} & -- & {line('Ours')} \\", r"\midrule"]
+    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} \\", r"\midrule"]
     for title, L in (("Methods of 2022--2026", RECENT), ("Classical reference", CLASSIC)):
-        rows.append(rf"\multicolumn{{14}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
+        rows.append(rf"\multicolumn{{13}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
         rows += [rf"{cite(m)} & {line(m)} \\" for m in L if m in M]
     table(rows, f"{out}/tab_grids.tex")
     P = Sm.pivot_table(index="method", columns=["seconds", "level_db"], values="ok")
@@ -594,9 +594,9 @@ def tables(D, S, out):
     A.to_csv(f"{out}/match_all.csv")
     cols = [(g, s, .01) for g in ("China", "US West", "France", "Russia") for s in (60, 120)]
     _, line = body(A, M, cols)
-    rows = [rf"\textbf{{ICE (proposed)}} & -- & {line('Ours')} \\", r"\midrule"]
+    rows = [rf"\textbf{{ICE (proposed)}} & {line('Ours')} \\", r"\midrule"]
     for title, L in (("Methods of 2022--2026", RECENT), ("Classical reference", CLASSIC)):
-        rows.append(rf"\multicolumn{{10}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
+        rows.append(rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
         rows += [rf"{cite(m)} & {line(m)} \\" for m in L if m in M]
     table(rows, f"{out}/tab_match.tex")
     return info, B, A

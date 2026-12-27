@@ -227,13 +227,13 @@ def table(P1, P2, path):
         v = round(P.loc[m, c], 1)
         extra = m.startswith("Ours") and m != "Ours (tones)"
         return f"{v:.1f}" if extra else f"\\textbf{{{v:.1f}}}" if v == order[c][0] else f"\\underline{{{v:.1f}}}" if v == order[c][1] else f"{v:.1f}"
-    row = lambda name, year, m: f"{name} & {year} & " + " & ".join(cell(m, c) for c in P.columns) + r" \\"
-    w = [row(r"\textbf{ICE (proposed)}", "--", "Ours (tones)"), row(r"\quad unknown recorder", "--", "Ours, unknown recorder"),
-         row(r"\quad with loudness beats", "--", "Ours"), r"\midrule", r"\multicolumn{10}{@{}l}{\textit{Methods of 2022--2026}} \\"]
-    for g, t in (("recent", None), ("classical", r"\multicolumn{10}{@{}l}{\textit{Classical reference}} \\")):
+    row = lambda name, m: f"{name} & " + " & ".join(cell(m, c) for c in P.columns) + r" \\"
+    w = [row(r"\textbf{ICE (proposed)}", "Ours (tones)"), row(r"\quad unknown recorder", "Ours, unknown recorder"),
+         row(r"\quad with loudness beats", "Ours"), r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Methods of 2022--2026}} \\"]
+    for g, t in (("recent", None), ("classical", r"\multicolumn{9}{@{}l}{\textit{Classical reference}} \\")):
         if t:
             w.append(t)
-        w += [row(f"{v[0]}~\\cite{{{v[2]}}}", m[-4:], m) for m, v in METHODS.items() if v[3] == g]
+        w += [row(f"{v[0]}~\\cite{{{v[2]}}}", m) for m, v in METHODS.items() if v[3] == g]
     open(path, "w").write("\n".join(w) + "\n")
 
 
